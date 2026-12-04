@@ -39,7 +39,7 @@ body{
 
 /* SIDEBAR */
 .sidebar{width:220px;flex-shrink:0;border-right:var(--border-w) solid var(--line);display:flex;flex-direction:column;overflow-y:auto}
-.header-photo-wrap{aspect-ratio:1/1;background:var(--menu-active-bg);overflow:hidden;position:relative}
+.header-photo-wrap{cursor:pointer;aspect-ratio:1/1;background:var(--menu-active-bg);overflow:hidden;position:relative}
 .header-photo-wrap img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
 .header-photo-wrap:hover img{transform:scale(1.06)}
 nav{display:flex;flex-direction:column}
@@ -201,7 +201,7 @@ nav.has-indicator .nav-item:hover:not(.active){filter:none;background:rgba(0,0,0
   <aside class="sidebar">
     <div class="header-photo-wrap" id="headerPhotoWrap"></div>
     <nav id="navList">
-      <div class="nav-item active" data-app="toisty"><span class="no">#1</span> toisty</div>
+      <div class="nav-item" data-app="focus"><span class="no">#1</span> Focus</div>
       <div class="nav-item" data-app="todo"><span class="no">#2</span> TODO</div>
       <div class="nav-item" data-app="diary"><span class="no">#3</span> DIARY</div>
       <div class="nav-item" data-app="movie"><span class="no">#4</span> MOVIES</div>
@@ -233,7 +233,7 @@ nav.has-indicator .nav-item:hover:not(.active){filter:none;background:rgba(0,0,0
 const navItems = document.querySelectorAll('.nav-item');
 const main = document.getElementById('main');
 const loadedPanes = {};
-const IFRAME_APPS = { todo: '/receipt', diary: '/diary', write: '/write', movie: '/movie', book: '/book', bookmark: '/bookmark', expense: '/expense' };
+const IFRAME_APPS = { focus: '/focus', todo: '/receipt', diary: '/diary', write: '/write', movie: '/movie', book: '/book', bookmark: '/bookmark', expense: '/expense' };
 
 function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 
@@ -650,6 +650,7 @@ document.addEventListener('click', (e) => {
 
 /* ════ INIT ════ */
 loadHeaderPhoto();
+document.getElementById('headerPhotoWrap').addEventListener('click',()=>showTab('toisty'));
 showTab('toisty');
 </script>
 </body>

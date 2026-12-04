@@ -735,7 +735,50 @@ function routineFromPage(page) {
   };
 }
 
+// --- Focus(포커스) 매핑: 폴더·카테고리(아이젠하워 4분면)·항목을 한 DB에 저장 ---
+// 폴더 아이콘 사진은 노션 페이지 커버(사진)를 그대로 써요.
+function focusToProperties(item) {
+  const props = {
+    'Name': { title: [{ text: { content: item.name || '(제목 없음)' } }] },
+    'Type': { select: { name: item.kind || 'Item' } },
+    'App ID': { rich_text: [{ text: { content: String(item.appId || '') } }] },
+    'Folder ID': { rich_text: item.folderId ? [{ text: { content: String(item.folderId) } }] : [] },
+    'Quadrant': { select: item.quadrant ? { name: item.quadrant } : null },
+    'Order': { number: typeof item.order === 'number' ? item.order : 0 },
+    'Done': { checkbox: !!item.done },
+    'Pinned': { checkbox: !!item.pinned },
+    'Last Updated': item.updatedAt ? { date: { start: new Date(item.updatedAt).toISOString() } } : { date: null }
+  };
+  return props;
+}
+
+function focusFromPage(page) {
+  const p = page.properties || {};
+  const txt = (prop) => (prop?.rich_text || []).map(t => t.plain_text).join('');
+  const title = (p['Name']?.title || []).map(t => t.plain_text).join('');
+  const cover = page.cover?.file?.url || page.cover?.external?.url || null;
+  return {
+    notionPageId: page.id,
+    appId: txt(p['App ID']),
+    kind: p['Type']?.select?.name || 'Item',
+    name: title,
+    folderId: txt(p['Folder ID']),
+    quadrant: p['Quadrant']?.select?.name || null,
+    order: typeof p['Order']?.number === 'number' ? p['Order'].number : 0,
+    done: !!p['Done']?.checkbox,
+    pinned: !!p['Pinned']?.checkbox,
+    cover,
+    createdTime: page.created_time || null
+  };
+}
+
 const APPS = {
+  focus: {
+    databaseId: () => process.env.NOTION_DATABASE_ID_FOCUS || '42ba2001420a817cb7cee41d1b5ffb29',
+    toProperties: focusToProperties,
+    fromPage: focusFromPage,
+    useCover: false // 폴더 사진은 노션에서 직접 커버로 넣어요 (앱은 읽기만)
+  },
   todo: {
     databaseId: () => process.env.NOTION_DATABASE_ID_TODO || process.env.NOTION_DATABASE_ID,
     toProperties: todoToProperties,

@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Focus</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d2233;--muted:#7b8194;--blue:#3345d1;--line:#e3e6ef;--red:#e3554a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#fff;font-family:'Noto Sans KR',-apple-system,sans-serif;color:var(--ink);overflow:hidden}
+button,input{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.app{height:100%;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line);min-height:56px}
+.topbar h1{font-size:18px;margin:0;font-weight:700;flex:1;letter-spacing:.3px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 12px;font-size:13px;cursor:pointer}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.status{font-size:11px;color:var(--muted)}
+.body{flex:1;display:flex;min-height:0}
+
+/* ── 홈: 폴더 그리드 ── */
+.home{flex:1;overflow:auto;padding:30px 24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:30px 18px}
+.fcard{display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;position:relative}
+.fold{position:relative;width:124px;height:98px}
+.fold .tab{position:absolute;left:0;top:0;width:44%;height:22px;border:2px solid var(--blue);border-bottom:none;border-radius:12px 12px 0 0;background:#fff}
+.fold .back{position:absolute;left:0;right:0;top:14px;bottom:0;border:2px solid var(--blue);border-radius:14px;background:#fff}
+.fold .front{position:absolute;left:7px;right:7px;top:22px;bottom:7px;border:2px solid var(--blue);border-radius:11px;overflow:hidden;background:#fff}
+.fold .front img{width:100%;height:100%;object-fit:cover;display:block}
+.fold .pin{position:absolute;right:-6px;top:-4px;font-size:15px}
+.fname{font-size:14px;font-weight:700;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.fmore{position:absolute;right:4px;top:0;border:none;background:none;cursor:pointer;color:var(--muted);font-size:16px;padding:2px 6px}
+
+/* ── 폴더 화면: 왼쪽 폴더 · 가운데 아이젠하워 · 오른쪽 채팅 ── */
+.side{width:212px;border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;transition:width .2s;overflow:hidden;flex:none}
+.side.collapsed{width:46px}
+.side-head{display:flex;align-items:center;justify-content:space-between;padding:12px 12px 8px}
+.side-head b{font-size:13px;color:var(--muted);white-space:nowrap}
+.side.collapsed .side-head b,.side.collapsed .flist{display:none}
+.flist{overflow:auto;padding:0 8px 12px}
+.frow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;font-size:14px;cursor:pointer;margin-bottom:2px;white-space:nowrap}
+.frow:hover{background:#f5f6fb}
+.frow.active{background:#eaeefc;color:var(--blue);font-weight:700}
+.frow .cnt{font-size:11px;color:var(--muted)}
+.frow .nm{overflow:hidden;text-overflow:ellipsis}
+.toggle{border:none;background:none;cursor:pointer;font-size:16px;color:var(--muted);padding:4px}
+
+.matrix{flex:1.5;padding:16px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px;min-width:0;min-height:0}
+.quad{border-radius:12px;padding:12px 14px;overflow:auto;min-height:0;transition:filter .12s}
+.quad.over{filter:brightness(.93)}
+.q1{background:#fbe6e3}.q2{background:#e6ecfc}.q3{background:#fbf3d9}.q4{background:#eceef2}
+.qlabel{font-size:9px;color:var(--muted);letter-spacing:.2px}
+.qtitle{font-size:13px;font-weight:700;margin:3px 0 10px}
+.q1 .qtitle{color:#b0382e}.q2 .qtitle{color:#2c46c6}.q3 .qtitle{color:#9a6a14}.q4 .qtitle{color:#4f5668}
+.qitem{display:flex;gap:7px;align-items:flex-start;margin:0 0 6px;font-size:13px;line-height:1.35;cursor:grab;user-select:none;touch-action:none}
+.cb{width:15px;height:15px;border:1.5px solid #9aa1b5;border-radius:4px;flex:none;margin-top:1px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff}
+.done .cb{background:var(--blue);border-color:var(--blue)}
+.done .txt,.done .t{text-decoration:line-through;color:var(--muted)}
+.empty-q{font-size:11px;color:#9aa1b5}
+
+.chat{width:340px;border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;flex:none}
+.msgs{flex:1;overflow:auto;padding:14px 14px 6px;display:flex;flex-direction:column;gap:7px;min-height:0}
+.divider{align-self:center;font-size:11px;color:var(--muted);background:#f2f3f7;border-radius:10px;padding:2px 10px;margin:8px 0}
+.bubble{align-self:flex-end;max-width:84%;background:var(--blue);color:#fff;padding:8px 13px;border-radius:16px 16px 4px 16px;font-size:13px;line-height:1.4;cursor:grab;user-select:none;touch-action:none;word-break:keep-all;transition:opacity .2s}
+.bubble.placed{opacity:.3}
+.bubble .tag{display:block;font-size:10px;opacity:.85;margin-bottom:2px}
+.inputbar{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.inputbar input{flex:1;border:1px solid var(--line);border-radius:22px;padding:10px 14px;font-size:14px;outline:none;min-width:0}
+.inputbar input:focus{border-color:var(--blue)}
+.send{width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;border:none;cursor:pointer;font-size:16px;flex:none}
+.edit{width:100%;font-size:13px;border:1px solid var(--blue);border-radius:6px;padding:3px 6px;outline:none;background:#fff}
+
+/* 드래그 중 */
+.ghost{position:fixed;pointer-events:none;z-index:50;transform:translate(-50%,-50%);box-shadow:0 8px 20px rgba(0,0,0,.18);opacity:.95}
+.trash{position:fixed;left:50%;bottom:22px;transform:translate(-50%,140px);width:64px;height:64px;border-radius:50%;background:#fff;border:1.5px solid var(--red);color:var(--red);display:flex;align-items:center;justify-content:center;transition:transform .2s,background .15s;z-index:60}
+body.dragging .trash{transform:translate(-50%,0)}
+.trash.over{background:var(--red);color:#fff}
+.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:#1d2233;color:#fff;padding:9px 12px 9px 16px;border-radius:12px;font-size:13px;display:flex;gap:12px;align-items:center;z-index:70;box-shadow:0 6px 16px rgba(0,0,0,.2)}
+.toast .btn{background:transparent;color:#fff;border-color:#4a5068}
+
+@media(max-width:760px){
+  .body{flex-direction:column;overflow:auto}
+  .side{width:100%;border-right:none;border-bottom:1px solid var(--line);flex-direction:column}
+  .side.collapsed{width:100%}
+  .flist{display:flex;overflow-x:auto;padding:0 8px 10px;gap:4px}
+  .frow{flex:none}
+  .matrix{flex:none;grid-template-rows:auto auto;min-height:0}
+  .quad{min-height:170px}
+  .chat{width:100%;height:58vh;border-left:none;border-top:1px solid var(--line);flex:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <button class="btn" id="btnHome" hidden>← 홈</button>
+    <h1 id="title">Focus</h1>
+    <span class="status" id="status"></span>
+    <button class="btn primary" id="btnAddFolder">＋ 폴더</button>
+  </header>
+
+  <!-- 홈 화면 -->
+  <section class="home" id="homeView">
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <!-- 폴더 화면 -->
+  <section class="body" id="folderView" hidden>
+    <aside class="side" id="side">
+      <div class="side-head">
+        <b>폴더</b>
+        <button class="toggle" id="btnCollapse" title="접기/펼치기">◀</button>
+      </div>
+      <div class="flist" id="flist"></div>
+    </aside>
+    <div class="matrix" id="matrix"></div>
+    <aside class="chat">
+      <div class="msgs" id="msgs"></div>
+      <div class="inputbar">
+        <input id="chatInput" placeholder="할 일을 입력하세요" autocomplete="off">
+        <button class="send" id="btnSend" title="등록">↑</button>
+      </div>
+    </aside>
+  </section>
+</div>
+
+<div class="trash" id="trash" data-drop="trash">
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v6M14 11v6"/></svg>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function(){
+const KEY='focus-state-v1', UI_KEY='focus-ui-v1';
+const API='/api/notion?app=focus';
+const DEFAULT_CATS={Q1:'Do Now',Q2:'Schedule',Q3:'Delegate',Q4:'Eliminate'};
+const QHINT={Q1:'Important · Urgent',Q2:'Important · Not urgent',Q3:'Not important · Urgent',Q4:'Not important · Not urgent'};
+const QS=['Q1','Q2','Q3','Q4'];
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10);
+
+function loadState(){
+  try{ const s=JSON.parse(localStorage.getItem(KEY)); if(s&&Array.isArray(s.folders)&&Array.isArray(s.items)){ s.cats=Object.assign({},DEFAULT_CATS,s.cats||{}); s.dirty=s.dirty||{}; s.tomb=s.tomb||{}; return s; } }catch(e){}
+  return {folders:[],items:[],cats:Object.assign({},DEFAULT_CATS),dirty:{},tomb:{}};
+}
+function loadUI(){
+  try{ const u=JSON.parse(localStorage.getItem(UI_KEY))||{}; return {view:u.view==='folder'?'folder':'home',folderId:u.folderId||null,collapsed:!!u.collapsed}; }catch(e){ return {view:'home',folderId:null,collapsed:false}; }
+}
+let S=loadState();
+let ui=loadUI();
+let undoRec=null, toastTimer=null;
+
+function persist(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} try{ localStorage.setItem(UI_KEY,JSON.stringify(ui)); }catch(e){} }
+function setStatus(t){ $('status').textContent=t; }
+function folderOf(id){ return S.folders.find(f=>f.id===id); }
+function touch(kind,o){ o.updatedAt=Date.now(); S.dirty[kind+':'+o.id]=1; }
+function sortedFolders(){ return [...S.folders].sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||(a.order||0)-(b.order||0)); }
+
+/* ── 저장 · 노션 동기화 ── */
+function save(){ persist(); queuePush(); render(); }
+let pushTimer=null, pushing=false, pushAgain=false;
+function queuePush(){ clearTimeout(pushTimer); pushTimer=setTimeout(flush,700); if(Object.keys(S.dirty).length||Object.keys(S.tomb).length) setStatus('저장 중…'); }
+
+function toRemote(kind,o){
+  if(kind==='folder') return {kind:'Folder',appId:o.id,name:o.name,order:o.order||0,pinned:!!o.pinned,notionPageId:o.notionPageId||null};
+  return {kind:'Item',appId:o.id,name:o.text,folderId:o.folderId||'',quadrant:o.quadrant||null,done:!!o.done,order:o.createdAt||0,notionPageId:o.notionPageId||null,updatedAt:o.updatedAt};
+}
+
+async function flush(){
+  if(pushing){ pushAgain=true; return; }
+  pushing=true;
+  try{
+    for(const key of Object.keys(S.tomb)){
+      const t=S.tomb[key];
+      if(t.pageId){
+        const r=await fetch(API,{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({pageId:t.pageId})});
+        if(!r.ok) throw new Error('삭제 실패');
+      }
+      delete S.tomb[key];
+      persist();
+    }
+    const payload=[];
+    for(const key of Object.keys(S.dirty)){
+      const i=key.indexOf(':'), kind=key.slice(0,i), id=key.slice(i+1);
+      const o=(kind==='folder'?S.folders:S.items).find(x=>x.id===id);
+      if(o) payload.push(toRemote(kind,o));
+    }
+    if(payload.length){
+      const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items:payload})});
+      const d=await r.json();
+      if(!r.ok) throw new Error(d.error||'저장 실패');
+      (d.results||[]).forEach(res=>{
+        const p=payload.find(x=>x.appId===res.appId); if(!p) return;
+        const list=p.kind==='Folder'?S.folders:S.items;
+        const o=list.find(x=>x.id===res.appId); if(o) o.notionPageId=res.notionPageId;
+        delete S.dirty[(p.kind==='Folder'?'folder':'item')+':'+res.appId];
+      });
+    }
+    persist();
+    setStatus('노션과 동기화됨');
+  }catch(e){
+    console.warn('[focus sync]',e.message);
+    setStatus('동기화 실패 · 재시도 중');
+    try{ await pull(true); }catch(_){}
+    setTimeout(queuePush,15000);
+  }finally{
+    pushing=false;
+    if(pushAgain){ pushAgain=false; flush(); }
+  }
+}
+
+async function pull(quiet){
+  const r=await fetch(API); const d=await r.json();
+  if(!r.ok) throw new Error(d.error||'불러오기 실패');
+  const seen=new Set();
+  (d.items||[]).forEach(p=>{
+    if(p.kind==='Category'){ if(p.quadrant&&p.name) S.cats[p.quadrant]=p.name; return; }
+    const isF=p.kind==='Folder';
+    const list=isF?S.folders:S.items;
+    const id=p.appId||('n'+p.notionPageId.replace(/-/g,'').slice(0,10));
+    const key=(isF?'folder':'item')+':'+id;
+    let o=list.find(x=>x.id===id)||list.find(x=>x.notionPageId===p.notionPageId);
+    if(!o){
+      if(S.tomb[key]) return;
+      o=isF?{id,name:'',pinned:false,order:0}:{id,text:'',folderId:null,quadrant:null,done:false,createdAt:p.createdTime?Date.parse(p.createdTime):Date.now(),order:0};
+      list.push(o);
+      if(!p.appId) S.dirty[key]=1; // 노션에서 직접 만든 행 → 앱 ID를 붙여서 다시 저장
+    }
+    seen.add(key);
+    o.notionPageId=p.notionPageId;
+    if(isF) o.cover=p.cover||null;
+    if(!S.dirty[key]){
+      if(isF){ o.name=p.name; o.pinned=p.pinned; o.order=p.order; }
+      else { o.text=p.name; o.folderId=p.folderId||null; o.quadrant=p.quadrant||null; o.done=p.done; o.order=p.order; }
+    }
+  });
+  // 노션에서 지워진(보관된) 행은 앱에서도 지움 - 아직 저장 안 된 로컬 변경은 보존
+  S.folders=S.folders.filter(o=>!o.notionPageId||seen.has('folder:'+o.id)||S.dirty['folder:'+o.id]);
+  S.items=S.items.filter(o=>!o.notionPageId||seen.has('item:'+o.id)||S.dirty['item:'+o.id]);
+  if(ui.folderId&&!folderOf(ui.folderId)) ui.view='home';
+  persist();
+  if(!quiet) render();
+  else render();
+  if(Object.keys(S.dirty).length) queuePush();
+  else if(!quiet) setStatus('노션과 동기화됨');
+}
+
+/* ── 데이터 변경 ── */
+function addFolder(){
+  const name=(prompt('새 폴더 이름')||'').trim(); if(!name) return;
+  const f={id:uid(),name,pinned:false,order:Date.now()};
+  S.folders.push(f); touch('folder',f); save();
+}
+function addItem(text){
+  const t=(text||'').trim(); if(!t) return;
+  const it={id:uid(),text:t,folderId:null,quadrant:null,done:false,createdAt:Date.now(),order:Date.now()};
+  S.items.push(it); touch('item',it); save();
+  const m=$('msgs'); setTimeout(()=>{ m.scrollTop=m.scrollHeight; },0);
+}
+function placeItem(id,q){
+  const it=S.items.find(x=>x.id===id); if(!it) return;
+  it.folderId=ui.folderId; it.quadrant=q; touch('item',it); save();
+}
+function unplaceItem(id){
+  const it=S.items.find(x=>x.id===id); if(!it) return;
+  if(!it.quadrant&&!it.folderId) return;
+  it.folderId=null; it.quadrant=null; touch('item',it); save();
+}
+function toggleDone(id){
+  const it=S.items.find(x=>x.id===id); if(!it) return;
+  it.done=!it.done; touch('item',it); save();
+}
+function removeEntity(kind,o){
+  const list=kind==='folder'?S.folders:S.items;
+  const idx=list.indexOf(o); if(idx<0) return;
+  list.splice(idx,1);
+  const key=kind+':'+o.id;
+  delete S.dirty[key];
+  if(o.notionPageId) S.tomb[key]={pageId:o.notionPageId};
+  const rec={kind,obj:o,idx,key,items:[]};
+  if(kind==='folder'){
+    S.items.forEach(it=>{ if(it.folderId===o.id){ rec.items.push({id:it.id,folderId:it.folderId,quadrant:it.quadrant}); it.folderId=null; it.quadrant=null; touch('item',it); } });
+    if(ui.folderId===o.id){ ui.view='home'; ui.folderId=null; }
+  }
+  save();
+  showUndo(rec, kind==='folder'?'폴더를 삭제했어요':'삭제했어요');
+}
+function doUndo(){
+  if(!undoRec) return;
+  const r=undoRec; undoRec=null; hideToast();
+  const list=r.kind==='folder'?S.folders:S.items;
+  if(!list.includes(r.obj)) list.splice(Math.min(r.idx,list.length),0,r.obj);
+  delete S.tomb[r.key];
+  touch(r.kind,r.obj);
+  r.items.forEach(s=>{ const it=S.items.find(x=>x.id===s.id); if(it){ it.folderId=s.folderId; it.quadrant=s.quadrant; touch('item',it); } });
+  save();
+}
+function showUndo(rec,msg){
+  undoRec=rec;
+  const t=$('toast');
+  t.innerHTML=`<span>${msg}</span><button class="btn" id="undoBtn">되돌리기</button>`;
+  t.hidden=false;
+  $('undoBtn').onclick=doUndo;
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>{ undoRec=null; hideToast(); },5000);
+}
+function hideToast(){ $('toast').hidden=true; }
+
+/* ── 폴더 메뉴 (홈 화면의 ⋯) ── */
+function folderMenu(id){
+  const f=folderOf(id); if(!f) return;
+  const c=prompt(`"${f.name}"\n1: 이름 바꾸기\n2: ${f.pinned?'고정 해제':'고정하기'}\n3: 삭제`,'');
+  if(c==='1'){ const n=(prompt('새 이름',f.name)||'').trim(); if(n){ f.name=n; touch('folder',f); save(); } }
+  else if(c==='2'){ f.pinned=!f.pinned; touch('folder',f); save(); }
+  else if(c==='3'){ if(confirm(`"${f.name}" 폴더를 지울까요?\n(안의 항목은 채팅으로 돌아가요)`)) removeEntity('folder',f); }
+}
+
+/* ── 렌더 ── */
+function render(){
+  if(ui.view==='folder'&&!folderOf(ui.folderId)) ui.view='home';
+  const home=ui.view!=='folder';
+  $('homeView').hidden=!home;
+  $('folderView').hidden=home;
+  $('btnHome').hidden=home;
+  $('btnAddFolder').hidden=!home;
+  const f=folderOf(ui.folderId);
+  $('title').textContent=home?'Focus':f.name;
+  if(home) renderHome(); else renderFolder();
+  renderChat();
+}
+
+function renderHome(){
+  const list=sortedFolders();
+  if(!list.length){ $('grid').innerHTML='<p style="color:var(--muted);font-size:14px">아직 폴더가 없어요. 오른쪽 위 ＋ 폴더로 만들어보세요.</p>'; return; }
+  $('grid').innerHTML=list.map(f=>`
+    <div class="fcard" data-open="${f.id}">
+      <div class="fold">
+        ${f.pinned?'<span class="pin">📌</span>':''}
+        <div class="tab"></div><div class="back"></div>
+        <div class="front">${f.cover?`<img src="${esc(f.cover)}" alt="">`:''}</div>
+      </div>
+      <div class="fname">${esc(f.name)}</div>
+      <button class="fmore" data-more="${f.id}" title="메뉴">⋯</button>
+    </div>`).join('');
+}
+
+function renderFolder(){
+  $('side').classList.toggle('collapsed',ui.collapsed);
+  $('btnCollapse').textContent=ui.collapsed?'▶':'◀';
+  $('flist').innerHTML=sortedFolders().map(f=>{
+    const open=S.items.filter(it=>!it.done&&it.folderId===f.id).length;
+    return `<div class="frow ${f.id===ui.folderId?'active':''}" data-open-folder="${f.id}"><span class="nm">${f.pinned?'📌 ':''}${esc(f.name)}</span><span class="cnt">${open||''}</span></div>`;
+  }).join('');
+  $('matrix').innerHTML=QS.map(q=>{
+    const items=S.items.filter(it=>it.folderId===ui.folderId&&it.quadrant===q).sort((a,b)=>a.createdAt-b.createdAt);
+    return `
+    <section class="quad ${q.toLowerCase()}" data-drop="${q}">
+      <div class="qlabel">${QHINT[q]}</div>
+      <div class="qtitle">${esc(S.cats[q])}</div>
+      ${items.map(it=>`<div class="qitem drag ${it.done?'done':''}" data-drag="1" data-id="${it.id}"><span class="cb" data-toggle="${it.id}">${it.done?'✓':''}</span><span class="txt">${esc(it.text)}</span></div>`).join('')}
+    </section>`;
+  }).join('');
+}
+
+function dayKey(ts){ return new Date(ts).toDateString(); }
+function dayLabel(ts){
+  const d=new Date(ts), now=new Date();
+  const y=new Date(now); y.setDate(now.getDate()-1);
+  if(d.toDateString()===now.toDateString()) return '오늘';
+  if(d.toDateString()===y.toDateString()) return '어제';
+  return `${d.getMonth()+1}월 ${d.getDate()}일`;
+}
+function renderChat(){
+  const list=[...S.items].sort((a,b)=>a.createdAt-b.createdAt);
+  let html='', last='';
+  list.forEach(it=>{
+    const dk=dayKey(it.createdAt);
+    if(dk!==last){ html+=`<div class="divider">${dayLabel(it.createdAt)}</div>`; last=dk; }
+    const f=folderOf(it.folderId);
+    const placed=!!(f&&it.quadrant);
+    html+=`<div class="bubble drag ${placed?'placed':''} ${it.done?'done':''}" data-drag="1" data-id="${it.id}" data-chat="1">${placed?`<span class="tag">${esc(f.name)} · ${esc(S.cats[it.quadrant])}</span>`:''}<span class="t">${esc(it.text)}</span></div>`;
+  });
+  const m=$('msgs'); const atBottom=m.scrollHeight-m.scrollTop-m.clientHeight<60;
+  m.innerHTML=html;
+  if(atBottom||!m.dataset.init){ m.scrollTop=m.scrollHeight; m.dataset.init='1'; }
+}
+
+/* ── 인라인 편집 ── */
+function editText(id){
+  const it=S.items.find(x=>x.id===id); if(!it) return;
+  const el=document.querySelector(`[data-id="${id}"] .txt, [data-id="${id}"] .t`);
+  if(!el) return;
+  const inp=document.createElement('input');
+  inp.value=it.text; inp.className='edit';
+  el.replaceWith(inp); inp.focus();
+  let done=false;
+  const fin=ok=>{
+    if(done) return; done=true;
+    if(ok&&inp.value.trim()&&inp.value.trim()!==it.text){ it.text=inp.value.trim(); touch('item',it); save(); }
+    else render();
+  };
+  inp.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); fin(true); } if(e.key==='Escape') fin(false); };
+  inp.onblur=()=>fin(true);
+  inp.onclick=e=>e.stopPropagation();
+}
+
+/* ── 드래그 (포인터 이벤트: 마우스·터치 공통) ── */
+let drag=null, justDragged=false;
+document.addEventListener('pointerdown',e=>{
+  const el=e.target.closest('[data-drag]');
+  if(!el||e.button>0) return;
+  drag={el,id:el.dataset.id,sx:e.clientX,sy:e.clientY,active:false,pid:e.pointerId,target:null,ghost:null};
+});
+document.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.pid) return;
+  if(!drag.active){
+    if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<6) return;
+    drag.active=true;
+    const g=drag.el.cloneNode(true);
+    g.classList.add('ghost'); g.style.width=drag.el.offsetWidth+'px';
+    document.body.appendChild(g); drag.ghost=g;
+    drag.el.style.opacity='.35';
+    document.body.classList.add('dragging');
+  }
+  if(e.cancelable) e.preventDefault();
+  drag.ghost.style.left=e.clientX+'px'; drag.ghost.style.top=e.clientY+'px';
+  const hit=document.elementFromPoint(e.clientX,e.clientY);
+  const dz=hit&&hit.closest('[data-drop]');
+  document.querySelectorAll('[data-drop]').forEach(z=>z.classList.toggle('over',z===dz));
+  drag.target=dz?dz.dataset.drop:null;
+},{passive:false});
+function endDrag(apply){
+  if(!drag) return;
+  const d=drag; drag=null;
+  if(!d.active) return;
+  if(d.ghost) d.ghost.remove();
+  d.el.style.opacity='';
+  document.body.classList.remove('dragging');
+  document.querySelectorAll('[data-drop]').forEach(z=>z.classList.remove('over'));
+  justDragged=true; setTimeout(()=>{ justDragged=false; },300);
+  if(!apply) return;
+  const t=d.target;
+  if(t==='trash'){ const it=S.items.find(x=>x.id===d.id); if(it) removeEntity('item',it); }
+  else if(QS.includes(t)) placeItem(d.id,t);
+  else if(t==='chat') unplaceItem(d.id);
+}
+document.addEventListener('pointerup',e=>{ if(drag&&e.pointerId===drag.pid) endDrag(true); });
+document.addEventListener('pointercancel',()=>endDrag(false));
+
+/* ── 클릭 ── */
+document.addEventListener('click',e=>{
+  const more=e.target.closest('[data-more]');
+  if(more){ e.stopPropagation(); folderMenu(more.dataset.more); return; }
+  const open=e.target.closest('[data-open]');
+  if(open&&ui.view==='home'){ ui.view='folder'; ui.folderId=open.dataset.open; persist(); render(); return; }
+  const of=e.target.closest('[data-open-folder]');
+  if(of){ ui.folderId=of.dataset.openFolder; persist(); render(); return; }
+  if(justDragged) return;
+  const tg=e.target.closest('[data-toggle]');
+  if(tg){ toggleDone(tg.dataset.toggle); return; }
+  const row=e.target.closest('[data-drag]');
+  if(row&&(e.target.closest('.txt')||e.target.closest('.t'))){ editText(row.dataset.id); }
+});
+
+/* ── 입력 · 버튼 ── */
+$('btnSend').onclick=()=>{ const i=$('chatInput'); addItem(i.value); i.value=''; i.focus(); };
+$('chatInput').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); $('btnSend').click(); } });
+$('btnAddFolder').onclick=addFolder;
+$('btnHome').onclick=()=>{ ui.view='home'; persist(); render(); };
+$('btnCollapse').onclick=()=>{ ui.collapsed=!ui.collapsed; persist(); render(); };
+
+/* ── 시작 ── */
+render();
+pull(true).catch(e=>{ console.warn('[focus pull]',e.message); setStatus('오프라인 · 이 기기에 저장 중'); });
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&!pushing) pull(true).catch(()=>{}); });
+})();
+</script>
+</body>
+</html>
