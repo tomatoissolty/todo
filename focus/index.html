@@ -12,9 +12,10 @@ html,body{margin:0;height:100%;background:#fff;font-family:'Noto Sans KR',-apple
 button,input{font:inherit;color:inherit}
 [hidden]{display:none!important}
 .app{height:100%;display:flex;flex-direction:column}
-.topbar{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line);min-height:56px}
-.topbar h1{font-size:18px;margin:0;font-weight:700;flex:1;letter-spacing:.3px}
-.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 12px;font-size:13px;cursor:pointer}
+.topbar{display:flex;align-items:center;gap:10px;padding:12px 18px;min-height:56px}
+.topbar h1{font-size:6px;margin:0;font-weight:400;opacity:.6;flex:1;letter-spacing:.3px}
+.btn{border:none;background:transparent;border-radius:10px;padding:6px 12px;font-size:13px;cursor:pointer}
+.btn.icon{padding:6px;display:flex;align-items:center;color:var(--ink)}
 .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
 .status{font-size:11px;color:var(--muted)}
 .body{flex:1;display:flex;min-height:0}
@@ -23,26 +24,29 @@ button,input{font:inherit;color:inherit}
 .home{flex:1;overflow:auto;padding:30px 24px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:30px 18px}
 .fcard{display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;position:relative}
-.fold{position:relative;width:124px;height:98px}
-.fold .tab{position:absolute;left:0;top:0;width:44%;height:22px;border:2px solid var(--blue);border-bottom:none;border-radius:12px 12px 0 0;background:#fff}
-.fold .back{position:absolute;left:0;right:0;top:14px;bottom:0;border:2px solid var(--blue);border-radius:14px;background:#fff}
-.fold .front{position:absolute;left:7px;right:7px;top:22px;bottom:7px;border:2px solid var(--blue);border-radius:11px;overflow:hidden;background:#fff}
-.fold .front img{width:100%;height:100%;object-fit:cover;display:block}
-.fold .pin{position:absolute;right:-6px;top:-4px;font-size:15px}
+.fold{position:relative;width:118px;height:98px}
+.fold svg{display:block}
+.fold .pin{position:absolute;right:12px;top:24px;color:var(--blue);display:flex}
 .fname{font-size:14px;font-weight:700;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
-.fmore{position:absolute;right:4px;top:0;border:none;background:none;cursor:pointer;color:var(--muted);font-size:16px;padding:2px 6px}
+.fmore{position:absolute;right:4px;top:0;border:none;background:none;cursor:pointer;color:var(--muted);padding:4px;display:flex}
+.fmenu{position:absolute;right:0;top:26px;display:flex;gap:2px;background:#fff;border-radius:10px;padding:4px;box-shadow:0 4px 14px rgba(0,0,0,.12);z-index:20}
+.fmenu button{border:none;background:none;cursor:pointer;padding:6px;color:var(--ink);border-radius:8px;display:flex}
+.fmenu button:hover{background:#f3f4f8}
+.fmain{flex:1;display:flex;min-width:0;min-height:0}
 
 /* ── 폴더 화면: 왼쪽 폴더 · 가운데 아이젠하워 · 오른쪽 채팅 ── */
-.side{width:212px;border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;transition:width .2s;overflow:hidden;flex:none}
+.side{width:212px;display:flex;flex-direction:column;min-height:0;transition:width .2s;overflow:hidden;flex:none}
 .side.collapsed{width:46px}
 .side-head{display:flex;align-items:center;justify-content:space-between;padding:12px 12px 8px}
-.side-head b{font-size:13px;color:var(--muted);white-space:nowrap}
+.side-head b{font-size:4px;color:var(--muted);white-space:nowrap}
 .side.collapsed .side-head b,.side.collapsed .flist{display:none}
 .flist{overflow:auto;padding:0 8px 12px}
-.frow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;font-size:14px;cursor:pointer;margin-bottom:2px;white-space:nowrap}
+.frow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;border-radius:10px;font-size:5px;cursor:pointer;margin-bottom:2px;white-space:nowrap}
 .frow:hover{background:#f5f6fb}
-.frow.active{background:#eaeefc;color:var(--blue);font-weight:700}
-.frow .cnt{font-size:11px;color:var(--muted)}
+.frow.active{color:var(--ink);font-weight:700}
+.frow:not(.active){color:var(--muted)}
+.frow .nm{display:flex;align-items:center;gap:4px}
+.frow .cnt{font-size:4px;color:var(--muted)}
 .frow .nm{overflow:hidden;text-overflow:ellipsis}
 .toggle{border:none;background:none;cursor:pointer;font-size:16px;color:var(--muted);padding:4px}
 
@@ -51,7 +55,7 @@ button,input{font:inherit;color:inherit}
 .quad.over{filter:brightness(.93)}
 .q1{background:#fbe6e3}.q2{background:#e6ecfc}.q3{background:#fbf3d9}.q4{background:#eceef2}
 .qlabel{font-size:9px;color:var(--muted);letter-spacing:.2px}
-.qtitle{font-size:13px;font-weight:700;margin:3px 0 10px}
+.qtitle{font-size:9px;font-weight:700;opacity:.8;margin:3px 0 10px}
 .q1 .qtitle{color:#b0382e}.q2 .qtitle{color:#2c46c6}.q3 .qtitle{color:#9a6a14}.q4 .qtitle{color:#4f5668}
 .qitem{display:flex;gap:7px;align-items:flex-start;margin:0 0 6px;font-size:13px;line-height:1.35;cursor:grab;user-select:none;touch-action:none}
 .cb{width:15px;height:15px;border:1.5px solid #9aa1b5;border-radius:4px;flex:none;margin-top:1px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff}
@@ -59,17 +63,16 @@ button,input{font:inherit;color:inherit}
 .done .txt,.done .t{text-decoration:line-through;color:var(--muted)}
 .empty-q{font-size:11px;color:#9aa1b5}
 
-.chat{width:340px;border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;flex:none}
+.chat{width:340px;display:flex;flex-direction:column;min-height:0;flex:none}
 .msgs{flex:1;overflow:auto;padding:14px 14px 6px;display:flex;flex-direction:column;gap:7px;min-height:0}
 .divider{align-self:center;font-size:11px;color:var(--muted);background:#f2f3f7;border-radius:10px;padding:2px 10px;margin:8px 0}
 .bubble{align-self:flex-end;max-width:84%;background:var(--blue);color:#fff;padding:8px 13px;border-radius:16px 16px 4px 16px;font-size:13px;line-height:1.4;cursor:grab;user-select:none;touch-action:none;word-break:keep-all;transition:opacity .2s}
 .bubble.placed{opacity:.3}
 .bubble .tag{display:block;font-size:10px;opacity:.85;margin-bottom:2px}
-.inputbar{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
-.inputbar input{flex:1;border:1px solid var(--line);border-radius:22px;padding:10px 14px;font-size:14px;outline:none;min-width:0}
-.inputbar input:focus{border-color:var(--blue)}
+.inputbar{display:flex;gap:8px;padding:10px}
+.inputbar input{flex:1;border:none;background:#f3f4f8;border-radius:22px;padding:10px 14px;font-size:14px;outline:none;min-width:0}
 .send{width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;border:none;cursor:pointer;font-size:16px;flex:none}
-.edit{width:100%;font-size:13px;border:1px solid var(--blue);border-radius:6px;padding:3px 6px;outline:none;background:#fff}
+.edit{width:100%;font-size:13px;border:none;border-radius:6px;padding:3px 6px;outline:none;background:rgba(255,255,255,.3)}
 
 /* 드래그 중 */
 .ghost{position:fixed;pointer-events:none;z-index:50;transform:translate(-50%,-50%);box-shadow:0 8px 20px rgba(0,0,0,.18);opacity:.95}
@@ -77,52 +80,47 @@ button,input{font:inherit;color:inherit}
 body.dragging .trash{transform:translate(-50%,0)}
 .trash.over{background:var(--red);color:#fff}
 .toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:#1d2233;color:#fff;padding:9px 12px 9px 16px;border-radius:12px;font-size:13px;display:flex;gap:12px;align-items:center;z-index:70;box-shadow:0 6px 16px rgba(0,0,0,.2)}
-.toast .btn{background:transparent;color:#fff;border-color:#4a5068}
+.toast .btn{background:transparent;color:#fff}
 
 @media(max-width:760px){
   .body{flex-direction:column;overflow:auto}
-  .side{width:100%;border-right:none;border-bottom:1px solid var(--line);flex-direction:column}
+  .side{width:100%;flex-direction:column}
+  .fmain{flex-direction:column;flex:none}
   .side.collapsed{width:100%}
   .flist{display:flex;overflow-x:auto;padding:0 8px 10px;gap:4px}
   .frow{flex:none}
   .matrix{flex:none;grid-template-rows:auto auto;min-height:0}
   .quad{min-height:170px}
-  .chat{width:100%;height:58vh;border-left:none;border-top:1px solid var(--line);flex:none}
+  .chat{width:100%;height:58vh;flex:none}
 }
 </style>
 </head>
 <body>
 <div class="app">
   <header class="topbar">
-    <button class="btn" id="btnHome" hidden>← 홈</button>
+    <button class="btn icon" id="btnHome" hidden title="홈"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1V9.5z"/></svg></button>
     <h1 id="title">Focus</h1>
     <span class="status" id="status"></span>
     <button class="btn primary" id="btnAddFolder">＋ 폴더</button>
   </header>
 
-  <!-- 홈 화면 -->
-  <section class="home" id="homeView">
-    <div class="grid" id="grid"></div>
-  </section>
-
-  <!-- 폴더 화면 -->
-  <section class="body" id="folderView" hidden>
-    <aside class="side" id="side">
-      <div class="side-head">
-        <b>폴더</b>
-        <button class="toggle" id="btnCollapse" title="접기/펼치기">◀</button>
-      </div>
-      <div class="flist" id="flist"></div>
-    </aside>
-    <div class="matrix" id="matrix"></div>
-    <aside class="chat">
+  <div class="body">
+    <section class="home" id="homeView"><div class="grid" id="grid"></div></section>
+    <section class="fmain" id="folderView" hidden>
+      <aside class="side" id="side">
+        <div class="side-head"><b>폴더</b><button class="toggle" id="btnCollapse" title="접기/펼치기">◀</button></div>
+        <div class="flist" id="flist"></div>
+      </aside>
+      <div class="matrix" id="matrix"></div>
+    </section>
+    <aside class="chat" data-drop="chat">
       <div class="msgs" id="msgs"></div>
       <div class="inputbar">
-        <input id="chatInput" placeholder="할 일을 입력하세요" autocomplete="off">
+        <input id="chatInput" autocomplete="off">
         <button class="send" id="btnSend" title="등록">↑</button>
       </div>
     </aside>
-  </section>
+  </div>
 </div>
 
 <div class="trash" id="trash" data-drop="trash">
@@ -137,6 +135,12 @@ const API='/api/notion?app=focus';
 const DEFAULT_CATS={Q1:'Do Now',Q2:'Schedule',Q3:'Delegate',Q4:'Eliminate'};
 const QHINT={Q1:'Important · Urgent',Q2:'Important · Not urgent',Q3:'Not important · Urgent',Q4:'Not important · Not urgent'};
 const QS=['Q1','Q2','Q3','Q4'];
+const SV=(s,w,d)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const PIN=s=>SV(s,1.4,'<path d="M12 16v6M8 3h8M9 3l-.5 6L6 12h12l-2.5-3L15 3"/>');
+const PENCIL=SV(18,1.4,'<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>');
+const TRASHI=SV(18,1.4,'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/>');
+const DOTS='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>';
+const FP='M 14 6 L 44 6 L 54 18 L 104 18 Q 114 18 114 28 L 114 82 Q 114 92 104 92 L 14 92 Q 4 92 4 82 L 4 16 Q 4 6 14 6 Z';
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -310,12 +314,20 @@ function showUndo(rec,msg){
 function hideToast(){ $('toast').hidden=true; }
 
 /* ── 폴더 메뉴 (홈 화면의 ⋯) ── */
-function folderMenu(id){
+function closeMenu(){ document.querySelectorAll('.fmenu').forEach(m=>m.remove()); }
+function folderMenu(id,btn){
+  closeMenu();
   const f=folderOf(id); if(!f) return;
-  const c=prompt(`"${f.name}"\n1: 이름 바꾸기\n2: ${f.pinned?'고정 해제':'고정하기'}\n3: 삭제`,'');
-  if(c==='1'){ const n=(prompt('새 이름',f.name)||'').trim(); if(n){ f.name=n; touch('folder',f); save(); } }
-  else if(c==='2'){ f.pinned=!f.pinned; touch('folder',f); save(); }
-  else if(c==='3'){ if(confirm(`"${f.name}" 폴더를 지울까요?\n(안의 항목은 채팅으로 돌아가요)`)) removeEntity('folder',f); }
+  const m=document.createElement('div'); m.className='fmenu';
+  m.innerHTML=`<button data-act="rename" title="이름 바꾸기">${PENCIL}</button><button data-act="pin" title="고정">${PIN(18)}</button><button data-act="del" title="삭제">${TRASHI}</button>`;
+  btn.parentElement.appendChild(m);
+  m.onclick=e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    e.stopPropagation(); closeMenu();
+    if(b.dataset.act==='rename'){ const n=(prompt('새 이름',f.name)||'').trim(); if(n){ f.name=n; touch('folder',f); save(); } }
+    else if(b.dataset.act==='pin'){ f.pinned=!f.pinned; touch('folder',f); save(); }
+    else if(b.dataset.act==='del'){ removeEntity('folder',f); }
+  };
 }
 
 /* ── 렌더 ── */
@@ -338,12 +350,16 @@ function renderHome(){
   $('grid').innerHTML=list.map(f=>`
     <div class="fcard" data-open="${f.id}">
       <div class="fold">
-        ${f.pinned?'<span class="pin">📌</span>':''}
-        <div class="tab"></div><div class="back"></div>
-        <div class="front">${f.cover?`<img src="${esc(f.cover)}" alt="">`:''}</div>
+        <svg viewBox="0 0 118 98" width="118" height="98">
+          <defs><clipPath id="c${f.id}"><path d="${FP}"/></clipPath></defs>
+          <path d="${FP}" fill="#fff"/>
+          ${f.cover?`<image href="${esc(f.cover)}" x="4" y="6" width="110" height="86" preserveAspectRatio="xMidYMid slice" clip-path="url(#c${f.id})"/>`:''}
+          <path d="${FP}" fill="none" stroke="#3345d1" stroke-width="1.5"/>
+        </svg>
+        ${f.pinned?`<span class="pin">${PIN(16)}</span>`:''}
       </div>
       <div class="fname">${esc(f.name)}</div>
-      <button class="fmore" data-more="${f.id}" title="메뉴">⋯</button>
+      <button class="fmore" data-more="${f.id}" title="메뉴">${DOTS}</button>
     </div>`).join('');
 }
 
@@ -352,7 +368,7 @@ function renderFolder(){
   $('btnCollapse').textContent=ui.collapsed?'▶':'◀';
   $('flist').innerHTML=sortedFolders().map(f=>{
     const open=S.items.filter(it=>!it.done&&it.folderId===f.id).length;
-    return `<div class="frow ${f.id===ui.folderId?'active':''}" data-open-folder="${f.id}"><span class="nm">${f.pinned?'📌 ':''}${esc(f.name)}</span><span class="cnt">${open||''}</span></div>`;
+    return `<div class="frow ${f.id===ui.folderId?'active':''}" data-open-folder="${f.id}"><span class="nm">${f.pinned?PIN(7):''}${esc(f.name)}</span><span class="cnt">${open||''}</span></div>`;
   }).join('');
   $('matrix').innerHTML=QS.map(q=>{
     const items=S.items.filter(it=>it.folderId===ui.folderId&&it.quadrant===q).sort((a,b)=>a.createdAt-b.createdAt);
@@ -381,7 +397,7 @@ function renderChat(){
     if(dk!==last){ html+=`<div class="divider">${dayLabel(it.createdAt)}</div>`; last=dk; }
     const f=folderOf(it.folderId);
     const placed=!!(f&&it.quadrant);
-    html+=`<div class="bubble drag ${placed?'placed':''} ${it.done?'done':''}" data-drag="1" data-id="${it.id}" data-chat="1">${placed?`<span class="tag">${esc(f.name)} · ${esc(S.cats[it.quadrant])}</span>`:''}<span class="t">${esc(it.text)}</span></div>`;
+    html+=`<div class="bubble drag ${placed?'placed':''} ${it.done?'done':''}" data-drag="1" data-id="${it.id}" data-chat="1"><span class="t">${esc(it.text)}</span></div>`;
   });
   const m=$('msgs'); const atBottom=m.scrollHeight-m.scrollTop-m.clientHeight<60;
   m.innerHTML=html;
@@ -391,7 +407,7 @@ function renderChat(){
 /* ── 인라인 편집 ── */
 function editText(id){
   const it=S.items.find(x=>x.id===id); if(!it) return;
-  const el=document.querySelector(`[data-id="${id}"] .txt, [data-id="${id}"] .t`);
+  const el=document.querySelector(`.qitem[data-id="${id}"] .txt`);
   if(!el) return;
   const inp=document.createElement('input');
   inp.value=it.text; inp.className='edit';
@@ -453,7 +469,8 @@ document.addEventListener('pointercancel',()=>endDrag(false));
 /* ── 클릭 ── */
 document.addEventListener('click',e=>{
   const more=e.target.closest('[data-more]');
-  if(more){ e.stopPropagation(); folderMenu(more.dataset.more); return; }
+    if(!e.target.closest('.fmenu')&&!more) closeMenu();
+  if(more){ e.stopPropagation(); folderMenu(more.dataset.more,more); return; }
   const open=e.target.closest('[data-open]');
   if(open&&ui.view==='home'){ ui.view='folder'; ui.folderId=open.dataset.open; persist(); render(); return; }
   const of=e.target.closest('[data-open-folder]');
@@ -462,7 +479,7 @@ document.addEventListener('click',e=>{
   const tg=e.target.closest('[data-toggle]');
   if(tg){ toggleDone(tg.dataset.toggle); return; }
   const row=e.target.closest('[data-drag]');
-  if(row&&(e.target.closest('.txt')||e.target.closest('.t'))){ editText(row.dataset.id); }
+  if(row&&e.target.closest('.qitem .txt')){ editText(row.dataset.id); }
 });
 
 /* ── 입력 · 버튼 ── */
