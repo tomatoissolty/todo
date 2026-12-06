@@ -24,12 +24,15 @@ button,input{font:inherit;color:inherit}
 .fck{display:flex;align-items:center;gap:8px;padding:7px 8px;font-size:13px;cursor:pointer;border-radius:8px;white-space:nowrap;color:var(--ink)}
 .fck:hover{background:rgba(0,0,0,.04)}
 .fck svg{flex:none}
-.ftag{font-size:9px;color:var(--muted);margin-left:4px;white-space:nowrap}
+.ftag{font-size:9px;color:var(--muted);opacity:.85;margin-left:4px;white-space:nowrap}
+.ntog{display:inline-flex;align-items:center;gap:1px;color:var(--muted);cursor:pointer;margin-top:2px;font-size:9px}
+.ntog i{font-style:normal}
+.ntog svg{transition:transform .15s}
+.ntog.open svg{transform:rotate(90deg)}
+.qnotes{flex-basis:100%;margin:0 0 0 22px;font-size:11px;color:var(--muted);line-height:1.4;display:flex;flex-direction:column;gap:2px}
 .matrix{transition:grid-template-columns .35s ease,grid-template-rows .35s ease}
 .quad{transition:opacity .3s,filter .12s}
 .matrix.focus{grid-template-columns:1.5fr .5fr;grid-template-rows:1.5fr .5fr}
-.matrix.focus .q2{align-self:start;height:66.667%}
-.matrix.focus .q3{justify-self:start;width:66.667%}
 .matrix.focus .q2,.matrix.focus .q3,.matrix.focus .q4{opacity:.3}
 .bubble.note{align-self:flex-start;background:#e9e9ee;color:var(--ink);border-radius:16px 16px 16px 4px;margin-top:-2px}
 .replybar{display:flex;align-items:center;gap:8px;padding:6px 14px 0;font-size:12px;color:var(--muted)}
@@ -79,7 +82,7 @@ button,input{font:inherit;color:inherit}
 .qlabel{font-size:9px;color:var(--muted);letter-spacing:.2px}
 .qtitle{font-size:9px;font-weight:700;opacity:.8;margin:3px 0 10px}
 .q1 .qtitle{color:#b0382e}.q2 .qtitle{color:#2c46c6}.q3 .qtitle{color:#9a6a14}.q4 .qtitle{color:#4f5668}
-.qitem{display:flex;gap:7px;align-items:flex-start;margin:0 0 6px;font-size:13px;line-height:1.35;cursor:grab;user-select:none;touch-action:none}
+.qitem{display:flex;flex-wrap:wrap;gap:2px 7px;align-items:flex-start;margin:0 0 6px;font-size:13px;line-height:1.35;cursor:grab;user-select:none;touch-action:none}
 .cb{width:15px;height:15px;border:1.5px solid #9aa1b5;border-radius:4px;flex:none;margin-top:1px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff}
 .done .cb{background:var(--blue);border-color:var(--blue)}
 .done .txt,.done .t{text-decoration:line-through;color:var(--muted)}
@@ -114,7 +117,7 @@ body.dragging .trash{transform:translate(-50%,0)}
   .matrix{flex:none;grid-template-rows:auto auto;min-height:0}
   .quad{min-height:170px}
   .chat{width:100%;height:58vh;flex:none}
-  .matrix.focus .q2{height:auto}.matrix.focus .q3{width:auto}.matrix.focus{grid-template-rows:auto auto}
+  .matrix.focus{grid-template-rows:auto auto}
 }
 </style>
 </head>
@@ -190,6 +193,7 @@ function loadUI(){
 }
 let S=loadState();
 let ui=loadUI();
+const openNotes=new Set();
 let undoRec=null, toastTimer=null, replyTo=null, fselOpen=false;
 function listOf(k){ return k==='folder'?S.folders:k==='note'?S.notes:S.items; }
 const KK={Folder:'folder',Note:'note',Item:'item'};
@@ -385,7 +389,7 @@ function folderMenu(id,btn){
 }
 
 /* ── 렌더 ── */
-const FLAME='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c.5 3.2 4.2 5.2 4.2 9.6a4.2 4.2 0 0 1-8.4 0c0-1.7.7-2.9 1.7-4 .3 1.1 1 1.8 1.8 2 .1-2.6.3-5.3.7-7.6z"/></svg>';
+const FLAME='<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c.5 3.2 4.2 5.2 4.2 9.6a4.2 4.2 0 0 1-8.4 0c0-1.7.7-2.9 1.7-4 .3 1.1 1 1.8 1.8 2 .1-2.6.3-5.3.7-7.6z"/></svg>';
 const CK=on=>`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/>${on?'<path d="M8.5 12.5l2.5 2.5 4.5-5.5"/>':''}</svg>`;
 function render(){
   if(ui.view==='folder'&&!folderOf(ui.folderId)) ui.view='home';
@@ -447,7 +451,10 @@ function renderFolder(){
     <section class="quad ${q.toLowerCase()}" ${fm?'':`data-drop="${q}"`}>
       <div class="qlabel">${QHINT[q]}</div>
       <div class="qtitle">${esc(S.cats[q])}</div>
-      ${items.map(it=>`<div class="qitem drag ${it.done?'done':''}" data-drag="1" data-id="${it.id}"><span class="cb" data-toggle="${it.id}">${it.done?'✓':''}</span><span class="txt">${esc(it.text)}</span>${fm?`<span class="ftag">${esc(folderOf(it.folderId).name)}</span>`:''}</div>`).join('')}
+      ${items.map(it=>{
+        const nn=S.notes.filter(n=>n.parentId===it.id).sort((a,b)=>a.createdAt-b.createdAt), op=openNotes.has(it.id);
+        return `<div class="qitem drag ${it.done?'done':''}" data-drag="1" data-id="${it.id}"><span class="cb" data-toggle="${it.id}">${it.done?'✓':''}</span><span class="txt">${esc(it.text)}</span>${fm&&q==='Q1'?`<span class="ftag">${esc(folderOf(it.folderId).name)}</span>`:''}${nn.length?`<span class="ntog ${op?'open':''}" data-ntog="${it.id}" title="메모 ${nn.length}개">${SV(12,1.4,'<path d="M9 6l6 6-6 6"/>')}<i>${nn.length}</i></span>`:''}${op&&nn.length?`<div class="qnotes">${nn.map(n=>`<div>${esc(n.text)}</div>`).join('')}</div>`:''}</div>`;
+      }).join('')}
       ${fm&&q==='Q1'&&!items.length?'<div class="empty-q">비어 있어요</div>':''}
     </section>`;
   }).join('');
@@ -471,7 +478,7 @@ function renderChat(){
     const placed=!!(f&&it.quadrant);
     html+=`<div class="bubble drag ${placed?'placed':''} ${it.done?'done':''}" data-drag="1" data-id="${it.id}" data-chat="1"><span class="t">${esc(it.text)}</span></div>`;
     S.notes.filter(n=>n.parentId===it.id).sort((a,b)=>a.createdAt-b.createdAt).forEach(n=>{
-      html+=`<div class="bubble note drag" data-drag="1" data-kind="note" data-id="${n.id}" data-parent="${it.id}"><span class="t">${esc(n.text)}</span></div>`;
+      html+=`<div class="bubble note drag ${placed?'placed':''}" data-drag="1" data-kind="note" data-id="${n.id}" data-parent="${it.id}"><span class="t">${esc(n.text)}</span></div>`;
     });
   });
   const m=$('msgs'); const atBottom=m.scrollHeight-m.scrollTop-m.clientHeight<60;
@@ -569,6 +576,8 @@ document.addEventListener('click',e=>{
   if(justDragged) return;
   const tg=e.target.closest('[data-toggle]');
   if(tg){ toggleDone(tg.dataset.toggle); return; }
+  const nt=e.target.closest('[data-ntog]');
+  if(nt){ const id=nt.dataset.ntog; if(openNotes.has(id)) openNotes.delete(id); else openNotes.add(id); render(); return; }
   const bub=e.target.closest('.bubble');
   if(bub){ setReply(bub.dataset.kind==='note'?bub.dataset.parent:bub.dataset.id); return; }
   const row=e.target.closest('[data-drag]');
