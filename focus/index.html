@@ -19,6 +19,8 @@ button,input{font:inherit;color:inherit}
 .tl,.tr,.side,.chat{transition:opacity .3s}
 .focus-on .tl,.focus-on .tr,.focus-on .side,.focus-on .chat{opacity:.2}
 .btn.icon.on{color:var(--blue)}
+.cwrap{position:absolute;right:100%;top:50%;transform:translateY(-50%);margin-right:2px}
+.older{align-self:center;font-size:11px;color:var(--muted);opacity:.7;padding:4px 0}
 .fwrap{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:2px}
 .fsel{position:absolute;left:0;top:100%;margin-top:4px;background:rgba(255,255,255,.9);border:none;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.1);padding:6px;min-width:160px;z-index:30}
 .fck{display:flex;align-items:center;gap:8px;padding:7px 8px;font-size:13px;cursor:pointer;border-radius:8px;white-space:nowrap;color:var(--ink)}
@@ -129,6 +131,7 @@ body.dragging .trash{transform:translate(-50%,0)}
       <h1 id="title">Focus</h1>
     </div>
     <div class="tc">
+      <div class="cwrap" id="cwrap" hidden><button class="btn icon" id="btnClear" title="체크한 항목 정리"></button></div>
       <button class="btn icon" id="btnFocus" title="포커스"></button>
       <div class="fwrap" id="fwrap" hidden>
         <button class="btn icon" id="btnFSel" title="폴더 선택"></button>
@@ -195,6 +198,8 @@ let S=loadState();
 let ui=loadUI();
 const openNotes=new Set();
 let undoRec=null, toastTimer=null, replyTo=null, fselOpen=false;
+const byTime=(a,b)=>((a.createdAt||0)-(b.createdAt||0))||(a.id<b.id?-1:1);
+let chatLimit=60, loadingMore=false;
 function listOf(k){ return k==='folder'?S.folders:k==='note'?S.notes:S.items; }
 const KK={Folder:'folder',Note:'note',Item:'item'};
 
@@ -212,7 +217,7 @@ function queuePush(){ clearTimeout(pushTimer); pushTimer=setTimeout(flush,700); 
 function toRemote(kind,o){
   if(kind==='note') return {kind:'Note',appId:o.id,name:o.text,folderId:o.parentId,quadrant:null,done:false,order:o.createdAt||0,notionPageId:o.notionPageId||null,updatedAt:o.updatedAt};
   if(kind==='folder') return {kind:'Folder',appId:o.id,name:o.name,order:o.order||0,pinned:!!o.pinned,notionPageId:o.notionPageId||null};
-  return {kind:'Item',appId:o.id,name:o.text,folderId:o.folderId||'',quadrant:o.quadrant||null,done:!!o.done,order:o.createdAt||0,notionPageId:o.notionPageId||null,updatedAt:o.updatedAt};
+  return {kind:'Item',appId:o.id,name:o.text,folderId:o.folderId||'',quadrant:o.quadrant||null,done:!!o.done,cleared:!!o.cleared,order:o.createdAt||0,notionPageId:o.notionPageId||null,updatedAt:o.updatedAt};
 }
 
 async function flush(){
@@ -270,7 +275,7 @@ async function pull(quiet){
     let o=list.find(x=>x.id===id)||list.find(x=>x.notionPageId===p.notionPageId);
     if(!o){
       if(S.tomb[key]) return;
-      const ct=p.createdTime?Date.parse(p.createdTime):Date.now();
+      const ct=(p.order>1e12)?p.order:(p.createdTime?Date.parse(p.createdTime):Date.now());
       o=kind==='folder'?{id,name:'',pinned:false,order:0}
         :kind==='note'?{id,parentId:'',text:'',createdAt:ct}
         :{id,text:'',folderId:null,quadrant:null,done:false,createdAt:ct,order:0};
@@ -282,8 +287,8 @@ async function pull(quiet){
     if(kind==='folder') o.cover=p.cover||null;
     if(!S.dirty[key]){
       if(kind==='folder'){ o.name=p.name; o.pinned=p.pinned; o.order=p.order; }
-      else if(kind==='note'){ o.text=p.name; o.parentId=p.folderId||''; }
-      else { o.text=p.name; o.folderId=p.folderId||null; o.quadrant=p.quadrant||null; o.done=p.done; o.order=p.order; }
+      else if(kind==='note'){ o.text=p.name; o.parentId=p.folderId||''; if(p.order>1e12) o.createdAt=p.order; }
+      else { o.text=p.name; o.folderId=p.folderId||null; o.quadrant=p.quadrant||null; o.done=p.done; o.cleared=!!p.cleared; o.order=p.order; if(p.order>1e12) o.createdAt=p.order; }
     }
   });
   // 노션에서 지워진(보관된) 행은 앱에서도 지움 - 아직 저장 안 된 로컬 변경은 보존
@@ -318,12 +323,12 @@ function addNote(parentId,text){
 }
 function placeItem(id,q){
   const it=S.items.find(x=>x.id===id); if(!it) return;
-  it.folderId=ui.folderId; it.quadrant=q; touch('item',it); save();
+  it.folderId=ui.folderId; it.quadrant=q; it.cleared=false; touch('item',it); save();
 }
 function unplaceItem(id){
   const it=S.items.find(x=>x.id===id); if(!it) return;
   if(!it.quadrant&&!it.folderId) return;
-  it.folderId=null; it.quadrant=null; touch('item',it); save();
+  it.folderId=null; it.quadrant=null; it.cleared=false; touch('item',it); save();
 }
 function toggleDone(id){
   const it=S.items.find(x=>x.id===id); if(!it) return;
@@ -349,9 +354,20 @@ function removeEntity(kind,o){
   save();
   showUndo(rec, kind==='folder'?'폴더를 삭제했어요':'삭제했어요');
 }
+function showToast(msg){ const t=$('toast'); t.innerHTML=`<span>${msg}</span>`; t.hidden=false; clearTimeout(toastTimer); toastTimer=setTimeout(hideToast,2200); }
+function clearChecked(){
+  const sel=ui.focusSel||[];
+  const scope=it=>ui.focus?(folderOf(it.folderId)&&(!sel.length||sel.includes(it.folderId))):it.folderId===ui.folderId;
+  const hit=S.items.filter(it=>it.done&&it.quadrant&&!it.cleared&&scope(it));
+  if(!hit.length){ showToast('체크한 항목이 없어요'); return; }
+  hit.forEach(it=>{ it.cleared=true; touch('item',it); });
+  save();
+  showUndo({kind:'clear',ids:hit.map(x=>x.id)},`${hit.length}개를 사분면에서 정리했어요`);
+}
 function doUndo(){
   if(!undoRec) return;
   const r=undoRec; undoRec=null; hideToast();
+  if(r.kind==='clear'){ r.ids.forEach(id=>{ const it=S.items.find(x=>x.id===id); if(it){ it.cleared=false; touch('item',it); } }); save(); return; }
   const list=listOf(r.kind);
   if(!list.includes(r.obj)) list.splice(Math.min(r.idx,list.length),0,r.obj);
   delete S.tomb[r.key];
@@ -389,7 +405,7 @@ function folderMenu(id,btn){
 }
 
 /* ── 렌더 ── */
-const FLAME='<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c.5 3.2 4.2 5.2 4.2 9.6a4.2 4.2 0 0 1-8.4 0c0-1.7.7-2.9 1.7-4 .3 1.1 1 1.8 1.8 2 .1-2.6.3-5.3.7-7.6z"/></svg>';
+const FLAME='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5c.5 3.2 4.2 5.2 4.2 9.6a4.2 4.2 0 0 1-8.4 0c0-1.7.7-2.9 1.7-4 .3 1.1 1 1.8 1.8 2 .1-2.6.3-5.3.7-7.6z"/></svg>';
 const CK=on=>`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/>${on?'<path d="M8.5 12.5l2.5 2.5 4.5-5.5"/>':''}</svg>`;
 function render(){
   if(ui.view==='folder'&&!folderOf(ui.folderId)) ui.view='home';
@@ -401,6 +417,7 @@ function render(){
   $('btnHome').hidden=home;
   $('btnAddFolder').hidden=!home;
   $('btnFocus').innerHTML=FLAME; $('btnFocus').classList.toggle('on',fm);
+  $('cwrap').hidden=home; $('btnClear').innerHTML=SV(20,1.3,'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M9.5 13l2 2 3.5-4"/>');
   $('fwrap').hidden=!fm; $('btnFSel').innerHTML=DOTS;
   $('fsel').hidden=!(fm&&fselOpen);
   if(fm&&fselOpen) renderFsel();
@@ -446,13 +463,13 @@ function renderFolder(){
   $('matrix').className='matrix'+(fm?' focus':'');
   const inScope=it=>fm?(folderOf(it.folderId)&&(!sel.length||sel.includes(it.folderId))):it.folderId===ui.folderId;
   $('matrix').innerHTML=QS.map(q=>{
-    const items=S.items.filter(it=>it.quadrant===q&&inScope(it)).sort((a,b)=>a.createdAt-b.createdAt);
+    const items=S.items.filter(it=>it.quadrant===q&&!it.cleared&&inScope(it)).sort(byTime);
     return `
     <section class="quad ${q.toLowerCase()}" ${fm?'':`data-drop="${q}"`}>
       <div class="qlabel">${QHINT[q]}</div>
       <div class="qtitle">${esc(S.cats[q])}</div>
       ${items.map(it=>{
-        const nn=S.notes.filter(n=>n.parentId===it.id).sort((a,b)=>a.createdAt-b.createdAt), op=openNotes.has(it.id);
+        const nn=S.notes.filter(n=>n.parentId===it.id).sort(byTime), op=openNotes.has(it.id);
         return `<div class="qitem drag ${it.done?'done':''}" data-drag="1" data-id="${it.id}"><span class="cb" data-toggle="${it.id}">${it.done?'✓':''}</span><span class="txt">${esc(it.text)}</span>${fm&&q==='Q1'?`<span class="ftag">${esc(folderOf(it.folderId).name)}</span>`:''}${nn.length?`<span class="ntog ${op?'open':''}" data-ntog="${it.id}" title="메모 ${nn.length}개">${SV(12,1.4,'<path d="M9 6l6 6-6 6"/>')}<i>${nn.length}</i></span>`:''}${op&&nn.length?`<div class="qnotes">${nn.map(n=>`<div>${esc(n.text)}</div>`).join('')}</div>`:''}</div>`;
       }).join('')}
       ${fm&&q==='Q1'&&!items.length?'<div class="empty-q">비어 있어요</div>':''}
@@ -469,15 +486,16 @@ function dayLabel(ts){
   return `${d.getMonth()+1}월 ${d.getDate()}일`;
 }
 function renderChat(){
-  const list=[...S.items].sort((a,b)=>a.createdAt-b.createdAt);
-  let html='', last='';
+  const all=[...S.items].sort(byTime);
+  const list=all.slice(-chatLimit);
+  let html=all.length>list.length?'<div class="older">위로 올리면 이전 대화가 더 보여요</div>':'', last='';
   list.forEach(it=>{
     const dk=dayKey(it.createdAt);
     if(dk!==last){ html+=`<div class="divider">${dayLabel(it.createdAt)}</div>`; last=dk; }
     const f=folderOf(it.folderId);
     const placed=!!(f&&it.quadrant);
     html+=`<div class="bubble drag ${placed?'placed':''} ${it.done?'done':''}" data-drag="1" data-id="${it.id}" data-chat="1"><span class="t">${esc(it.text)}</span></div>`;
-    S.notes.filter(n=>n.parentId===it.id).sort((a,b)=>a.createdAt-b.createdAt).forEach(n=>{
+    S.notes.filter(n=>n.parentId===it.id).sort(byTime).forEach(n=>{
       html+=`<div class="bubble note drag ${placed?'placed':''}" data-drag="1" data-kind="note" data-id="${n.id}" data-parent="${it.id}"><span class="t">${esc(n.text)}</span></div>`;
     });
   });
@@ -596,8 +614,18 @@ $('chatInput').addEventListener('keydown',e=>{
   if(e.key==='Escape'&&replyTo){ replyTo=null; renderReply(); }
 });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&ui.focus&&document.activeElement.tagName!=='INPUT') setFocus(false); });
+$('btnClear').onclick=clearChecked;
 $('btnFocus').onclick=()=>setFocus(!ui.focus);
 $('btnFSel').onclick=e=>{ e.stopPropagation(); fselOpen=!fselOpen; render(); };
+$('msgs').addEventListener('scroll',()=>{
+  const m=$('msgs');
+  if(m.scrollTop<60&&!loadingMore&&chatLimit<S.items.length){
+    loadingMore=true;
+    const h=m.scrollHeight; chatLimit+=40; renderChat();
+    m.scrollTop+=m.scrollHeight-h;
+    setTimeout(()=>{ loadingMore=false; },150);
+  }
+});
 $('btnAddFolder').onclick=addFolder;
 $('btnHome').onclick=()=>{ ui.view='home'; ui.focus=false; fselOpen=false; persist(); render(); };
 $('btnCollapse').onclick=()=>{ ui.collapsed=!ui.collapsed; persist(); render(); };

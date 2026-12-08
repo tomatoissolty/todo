@@ -747,6 +747,7 @@ function focusToProperties(item) {
     'Order': { number: typeof item.order === 'number' ? item.order : 0 },
     'Done': { checkbox: !!item.done },
     'Pinned': { checkbox: !!item.pinned },
+    'Cleared': { checkbox: !!item.cleared },
     'Last Updated': item.updatedAt ? { date: { start: new Date(item.updatedAt).toISOString() } } : { date: null }
   };
   return props;
@@ -767,6 +768,7 @@ function focusFromPage(page) {
     order: typeof p['Order']?.number === 'number' ? p['Order'].number : 0,
     done: !!p['Done']?.checkbox,
     pinned: !!p['Pinned']?.checkbox,
+    cleared: !!p['Cleared']?.checkbox,
     cover,
     createdTime: page.created_time || null
   };
