@@ -139,6 +139,31 @@ button,input,textarea{font-family:var(--font)}
 .cal-day.has-entry{color:var(--ink);font-weight:700;background:var(--pink)}
 .cal-day.empty{visibility:hidden;cursor:default}
 .cal-day.in-week{background:var(--purple)}
+/* HOME CALENDAR */
+:root{--heart-size:44%;--holiday-red:#ff7a7a}
+.hc-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.hc-label{font-size:16px;color:var(--ink);letter-spacing:1px;text-align:center;flex:1}
+.hc-sub{font-size:10px;color:var(--ink-soft);margin-top:3px;letter-spacing:1px}
+.hc-today{background:var(--blue);border:2px solid var(--ink);border-radius:0;clip-path:var(--pixel-clip-4);height:36px;padding:0 10px;font-size:11px;cursor:pointer;color:var(--ink);box-shadow:inset -2px -2px 0 rgba(0,0,0,.15), inset 2px 2px 0 rgba(255,255,255,.6)}
+.hc-today:active{transform:translate(1px,1px)}
+.hc-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:18px}
+.hc-dow{font-size:10px;color:var(--ink-soft);text-align:center;padding:4px 0;letter-spacing:1px}
+.hc-dow.sun{color:var(--holiday-red)}
+.hc-day{position:relative;aspect-ratio:1;background:var(--card);border:2.5px solid var(--border);border-radius:0;clip-path:var(--pixel-clip-4);overflow:hidden;transition:transform .1s,border-color .15s;cursor:default}
+.hc-day.blank{visibility:hidden}
+.hc-day.today{background:var(--yellow);border-color:var(--ink)}
+.hc-day.has{cursor:pointer}
+.hc-day.has:hover{border-color:var(--purple-deep);transform:translateY(-2px)}
+.hc-top{position:absolute;top:3px;left:4px;right:3px;display:flex;gap:3px;align-items:flex-start;z-index:2}
+.hc-n{font-size:11px;line-height:1;color:var(--ink);flex-shrink:0}
+.hc-day.sun .hc-n,.hc-day.hol .hc-n{color:var(--holiday-red)}
+.hc-h{font-size:8px;line-height:1.1;color:var(--holiday-red);word-break:break-all;min-width:0;padding-top:1px}
+.hc-heart{position:absolute;left:50%;top:50%;width:var(--heart-size);transform:translate(-50%,-40%);opacity:.5;pointer-events:none}
+.hc-heart svg{width:100%;height:auto;display:block;image-rendering:pixelated;shape-rendering:crispEdges}
+.hc-cnt{position:absolute;right:4px;bottom:3px;font-size:8px;color:var(--ink-soft);z-index:2}
+.day-box{width:300px;max-width:90vw;text-align:left}
+.day-title{font-size:12px;color:var(--purple-deep);margin-bottom:12px;text-align:center;letter-spacing:1px}
+.day-list{max-height:50vh;overflow:auto;padding:2px}
 </style>
 </head>
 <body>
@@ -155,7 +180,7 @@ button,input,textarea{font-family:var(--font)}
       </div>
     </div>
     <div class="pixel-row" id="pixel-deco"></div>
-    <div id="entry-list"></div>
+    <div id="home-cal"></div>
   </div>
 
   <!-- SEARCH SCREEN -->
@@ -238,6 +263,16 @@ button,input,textarea{font-family:var(--font)}
     <div class="view-actions">
       <button class="btn-pill primary" id="btn-done">DONE! 🩷</button>
     </div>
+  </div>
+</div>
+
+
+<!-- DAY LIST MODAL -->
+<div class="pin-overlay" id="day-overlay">
+  <div class="pin-box day-box">
+    <div class="day-title" id="day-title"></div>
+    <div class="day-list" id="day-list"></div>
+    <div class="row" style="margin-top:12px"><button class="btn-pill" id="day-close">CLOSE</button></div>
   </div>
 </div>
 
@@ -393,51 +428,144 @@ function pastelFor(seed) {
   return palette[h % palette.length];
 }
 
-async function renderList() {
-  entries.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-  const el = document.getElementById('entry-list');
-  if (!entries.length) {
-    el.innerHTML = `<div class="empty">${pixelIcon('star','#ffe066',6)}<br>아직 쓴 일기가 없어요 ⋆｡°✩<br>+ADD를 눌러 첫 일기를 남겨보세요</div>`;
-    return;
+/* ── 공휴일 (2024~2030 음력 명절 포함, 그 외 연도는 양력 공휴일만) ── */
+const LUNAR_HOL = {
+  2024: { seol: '02-10', chuseok: '09-17', buddha: '05-15' },
+  2025: { seol: '01-29', chuseok: '10-06', buddha: '05-05' },
+  2026: { seol: '02-17', chuseok: '09-25', buddha: '05-24' },
+  2027: { seol: '02-07', chuseok: '09-15', buddha: '05-13' },
+  2028: { seol: '01-27', chuseok: '10-03', buddha: '05-02' },
+  2029: { seol: '02-13', chuseok: '09-22', buddha: '05-20' },
+  2030: { seol: '02-03', chuseok: '09-12', buddha: '05-09' }
+};
+const EXTRA_HOL = { // 임시공휴일·선거일
+  '2024-04-10': '총선일', '2024-10-01': '국군의날', '2025-01-27': '임시공휴일',
+  '2025-06-03': '대선일', '2026-06-03': '지방선거', '2028-04-12': '총선일'
+};
+const _holCache = {};
+function _iso(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+function holidaysOf(year) {
+  if (_holCache[year]) return _holCache[year];
+  const mk = (md) => new Date(`${year}-${md}T00:00:00`);
+  const groups = []; // {name, days:[Date], sub:'sun'|'satsun'|null}
+  const one = (md, name, sub) => groups.push({ name, days: [mk(md)], sub });
+  one('01-01', '신정', null);
+  one('03-01', '삼일절', 'satsun');
+  one('05-05', '어린이날', 'satsun');
+  one('06-06', '현충일', null);
+  one('08-15', '광복절', 'satsun');
+  one('10-03', '개천절', 'satsun');
+  one('10-09', '한글날', 'satsun');
+  one('12-25', '성탄절', 'satsun');
+  if (year >= 2026) { one('05-01', '노동절', 'satsun'); one('07-17', '제헌절', 'satsun'); }
+  const L = LUNAR_HOL[year];
+  if (L) {
+    const span = (md, name) => { const c = mk(md); const days = [-1, 0, 1].map(k => { const x = new Date(c); x.setDate(x.getDate() + k); return x; }); groups.push({ name, days, sub: 'sun' }); };
+    span(L.seol, '설날'); span(L.chuseok, '추석');
+    one(L.buddha, '부처님오신날', 'satsun');
   }
-  el.innerHTML = '';
-  let no = entries.length;
-  for (const entry of entries) {
-    const row = document.createElement('div');
-    row.className = 'entry-row';
-    const photoBlocks = (entry.content || []).filter(b => b.type === 'photo');
-    let picsHTML = '';
-    if (entry.locked) {
-      const count = Math.min(photoBlocks.length, MAX_LIST_THUMBS);
-      for (let i = 0; i < count; i++) {
-        const emoji = CUTE_PLACEHOLDERS[(entry.id.charCodeAt(i % entry.id.length) + i) % CUTE_PLACEHOLDERS.length];
-        picsHTML += `<div class="pic-placeholder" style="background:${pastelFor(entry.id + i)}">${emoji}</div>`;
-      }
-    } else {
-      const shown = photoBlocks.slice(0, MAX_LIST_THUMBS);
-      for (const p of shown) {
-        const photo = await idbGet('photos', p.photoId);
-        if (photo) picsHTML += `<img class="pic-thumb" src="${photo.dataUrl}">`;
-      }
-      if (photoBlocks.length > MAX_LIST_THUMBS) picsHTML += `<div class="pic-more">+${photoBlocks.length - MAX_LIST_THUMBS}</div>`;
+  const map = {};
+  Object.keys(EXTRA_HOL).forEach(k => { if (k.startsWith(year + '-')) map[k] = EXTRA_HOL[k]; });
+  groups.sort((x, y) => x.days[0] - y.days[0]);
+  const taken = new Set(Object.keys(map));
+  const pendingSub = [];
+  for (const g of groups) {
+    let need = false;
+    for (const d of g.days) {
+      const k = _iso(d), w = d.getDay();
+      if (taken.has(k)) need = true;
+      if (w === 0 || (w === 6 && g.sub === 'satsun')) need = need || !!g.sub;
     }
-
-    row.innerHTML = `
-      <div class="entry-no">${String(no).padStart(2, '0')}</div>
-      <div class="entry-date">${formatDateShort(entry.date)}</div>
-      <div class="entry-title">${entry.locked ? '🔒' : ''} ${escapeHtml(entry.title || '(제목 없음)')}</div>
-      <div class="entry-pics">${picsHTML}</div>
-      <div class="btn-edit-row" data-id="${entry.id}" title="수정">✏️</div>
-    `;
-    row.onclick = (e) => {
-      if (e.target.closest('.btn-edit-row')) return;
-      openEntry(entry.id, false);
-    };
-    row.querySelector('.btn-edit-row').onclick = (e) => { e.stopPropagation(); openEntry(entry.id, true); };
-    el.appendChild(row);
-    no--;
+    for (const d of g.days) { const k = _iso(d); if (!taken.has(k)) { taken.add(k); map[k] = g.name; } }
+    if (need) pendingSub.push(g);
   }
+  for (const g of pendingSub) {
+    const d = new Date(g.days[g.days.length - 1]);
+    do { d.setDate(d.getDate() + 1); } while (d.getDay() === 0 || d.getDay() === 6 || taken.has(_iso(d)));
+    taken.add(_iso(d)); map[_iso(d)] = '대체공휴일';
+  }
+  return (_holCache[year] = map);
 }
+
+/* ═══════════ RENDER: HOME CALENDAR ═══════════ */
+const MONTHS_EN = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+const DOW_EN = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+let homeMonth = new Date(); homeMonth.setDate(1);
+
+function renderList() {
+  const el = document.getElementById('home-cal');
+  if (!el) return;
+  const y = homeMonth.getFullYear(), m = homeMonth.getMonth();
+  const prefix = `${y}-${String(m + 1).padStart(2, '0')}-`;
+  const byDate = {};
+  for (const en of entries) {
+    if (en.date && en.date.startsWith(prefix)) (byDate[en.date] = byDate[en.date] || []).push(en);
+  }
+  const monthCount = Object.values(byDate).reduce((n, a) => n + a.length, 0);
+  const hol = holidaysOf(y);
+  const todayStr = _iso(new Date());
+  const startOffset = new Date(y, m, 1).getDay();
+  const dim = new Date(y, m + 1, 0).getDate();
+  const heart = pixelIcon('heart', '#ff9ec7', 1);
+
+  let h = `<div class="hc-nav">
+    <button class="icon-btn" id="hc-prev">‹</button>
+    <div class="hc-label">${MONTHS_EN[m]} ${y}<div class="hc-sub">${monthCount} ${monthCount === 1 ? 'ENTRY' : 'ENTRIES'}</div></div>
+    <button class="hc-today" id="hc-today">TODAY</button>
+    <button class="icon-btn" id="hc-next">›</button>
+  </div><div class="hc-grid">`;
+  DOW_EN.forEach((d, i) => { h += `<div class="hc-dow${i === 0 ? ' sun' : ''}">${d}</div>`; });
+  for (let i = 0; i < startOffset; i++) h += `<div class="hc-day blank"></div>`;
+  for (let d = 1; d <= dim; d++) {
+    const ds = prefix + String(d).padStart(2, '0');
+    const list = byDate[ds] || [];
+    const dow = (startOffset + d - 1) % 7;
+    const cls = ['hc-day'];
+    if (list.length) cls.push('has');
+    if (ds === todayStr) cls.push('today');
+    if (dow === 0) cls.push('sun');
+    if (hol[ds]) cls.push('hol');
+    h += `<div class="${cls.join(' ')}"${list.length ? ` data-date="${ds}"` : ''}>
+      <div class="hc-top"><span class="hc-n">${d}</span>${hol[ds] ? `<span class="hc-h">${hol[ds]}</span>` : ''}</div>
+      ${list.length ? `<div class="hc-heart">${heart}</div>` : ''}
+      ${list.length > 1 ? `<div class="hc-cnt">×${list.length}</div>` : ''}
+    </div>`;
+  }
+  h += `</div>`;
+  el.innerHTML = h;
+}
+
+function openDayList(ds, list) {
+  const d = new Date(ds + 'T00:00:00');
+  const n = list.length;
+  document.getElementById('day-title').textContent = `${MONTHS_EN[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()} · ${n} ENTRIES`;
+  const box = document.getElementById('day-list');
+  box.innerHTML = '';
+  list.slice().sort((a, b) => (a.createdAt || a.updatedAt || 0) - (b.createdAt || b.updatedAt || 0)).forEach(entry => {
+    const row = document.createElement('div');
+    row.className = 'search-result-row';
+    const snippet = entry.locked ? '' : ((entry.content || []).find(b => b.type === 'text' && b.text)?.text || '');
+    row.innerHTML = `<div>${entry.locked ? '🔒 ' : ''}${escapeHtml(entry.title || '(제목 없음)')}</div>${snippet ? `<div class="search-result-snippet">${escapeHtml(snippet)}</div>` : ''}`;
+    row.onclick = () => { closeDayList(); openEntry(entry.id, false); };
+    box.appendChild(row);
+  });
+  document.getElementById('day-overlay').classList.add('open');
+}
+function closeDayList() { document.getElementById('day-overlay').classList.remove('open'); }
+
+document.getElementById('home-cal').addEventListener('click', (e) => {
+  if (e.target.closest('#hc-prev')) { homeMonth.setMonth(homeMonth.getMonth() - 1); renderList(); return; }
+  if (e.target.closest('#hc-next')) { homeMonth.setMonth(homeMonth.getMonth() + 1); renderList(); return; }
+  if (e.target.closest('#hc-today')) { homeMonth = new Date(); homeMonth.setDate(1); renderList(); return; }
+  const cell = e.target.closest('.hc-day.has');
+  if (!cell) return;
+  const ds = cell.dataset.date;
+  const list = entries.filter(en => en.date === ds);
+  if (list.length === 1) openEntry(list[0].id, false);
+  else if (list.length > 1) openDayList(ds, list);
+});
+document.getElementById('day-close').onclick = closeDayList;
+document.getElementById('day-overlay').addEventListener('click', (e) => { if (e.target.id === 'day-overlay') closeDayList(); });
 
 function formatDateShort(dateStr) {
   if (!dateStr) return '';
@@ -701,6 +829,7 @@ document.getElementById('btn-done').onclick = async () => {
     await idbPut('entries', entry);
 
     currentEntry = entry;
+    if (entry.date && /^\d{4}-\d{2}/.test(entry.date)) { homeMonth = new Date(+entry.date.slice(0,4), +entry.date.slice(5,7) - 1, 1); }
     renderList();
     showViewScreen(entry);
     showToast('저장했어요 🩷');
