@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>영수증</title>
+<title>Receipt</title>
 <link rel="stylesheet" href="//cdn.jsdelivr.net/gh/neodgm/neodgm-webfont@1.601/neodgm/style.css">
 <style>
 @font-face { font-family: 'NeoDunggeunmo-fallback'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.3/NeoDunggeunmo.woff') format('woff'); font-weight: normal; font-display: swap; }
@@ -187,7 +187,7 @@ body::before{
       <div class="r-inner">
         <div class="r-title" id="rTitle">TODAY'S TO-DO</div>
         <div class="r-sub">✂- - - - - - - - - - - - - - - - - -✂</div>
-        <div class="r-date" id="rDate">2026.08.04 (화)</div>
+        <div class="r-date" id="rDate">Tue, 08/04/2026</div>
 
         <hr class="r-divider">
 
@@ -195,7 +195,7 @@ body::before{
 
         <div class="r-add-row">
           <span style="color:var(--ink-soft)">+</span>
-          <input type="text" id="newItemInput" placeholder="새 항목 추가하고 Enter">
+          <input type="text" id="newItemInput" placeholder="Add an item and press Enter">
         </div>
 
         <hr class="r-divider">
@@ -213,22 +213,22 @@ body::before{
   </div>
 
   <div class="side-menu">
-    <button id="btnSync" title="동기화"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-3-6.7"/><polyline points="21 3 21 9 15 9"/></svg></button>
-    <button id="btnCart" title="오늘 할 일 담기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/><path d="M2 3h3l2.6 12.1a1.5 1.5 0 001.5 1.2h8.7a1.5 1.5 0 001.5-1.1L21 7.5H6"/></svg></button>
-    <button id="btnSearch" title="검색"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
-    <button id="btnFilter" title="필터"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="4 4 20 4 14 12.5 14 19 10 21 10 12.5 4 4"/></svg></button>
-    <button id="btnTheme" title="테마색"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1.1-.2-.3-.4-.6-.4-1 0-.8.7-1.5 1.5-1.5H16c3.3 0 6-2.7 6-6 0-4.4-4-8-10-8z"/></svg></button>
-    <button id="btnRoutines" title="루틴"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 014-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg></button>
-    <button id="btnExport" title="사진저장"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>
-    <button id="btnDark" title="다크모드"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1111.2 3 7 7 0 0021 12.8z"/></svg></button>
+    <button id="btnSync" title="Sync"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-3-6.7"/><polyline points="21 3 21 9 15 9"/></svg></button>
+    <button id="btnCart" title="Add to today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/><path d="M2 3h3l2.6 12.1a1.5 1.5 0 001.5 1.2h8.7a1.5 1.5 0 001.5-1.1L21 7.5H6"/></svg></button>
+    <button id="btnSearch" title="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
+    <button id="btnFilter" title="Filter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="4 4 20 4 14 12.5 14 19 10 21 10 12.5 4 4"/></svg></button>
+    <button id="btnTheme" title="Theme color"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1.1-.2-.3-.4-.6-.4-1 0-.8.7-1.5 1.5-1.5H16c3.3 0 6-2.7 6-6 0-4.4-4-8-10-8z"/></svg></button>
+    <button id="btnRoutines" title="Routines"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 014-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg></button>
+    <button id="btnExport" title="Save as image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>
+    <button id="btnDark" title="Dark mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1111.2 3 7 7 0 0021 12.8z"/></svg></button>
   </div>
 </div>
 
 <!-- 검색 -->
 <div class="modal-overlay" id="modalSearch">
   <div class="modal">
-    <h3>검색 <span class="close-x" data-close>✕</span></h3>
-    <input type="text" id="searchInput" placeholder="전체 항목에서 검색..." style="width:100%">
+    <h3>Search <span class="close-x" data-close>✕</span></h3>
+    <input type="text" id="searchInput" placeholder="Search all items..." style="width:100%">
     <div class="search-results" id="searchResults"></div>
   </div>
 </div>
@@ -236,27 +236,27 @@ body::before{
 <!-- 오늘 할 일 장바구니 -->
 <div class="modal-overlay" id="modalCart">
   <div class="modal">
-    <h3>오늘 할 일 담기 <span class="close-x" data-close>✕</span></h3>
-    <div class="cart-sub" id="cartSub">이번 주 남은 일</div>
+    <h3>Add to today <span class="close-x" data-close>✕</span></h3>
+    <div class="cart-sub" id="cartSub">Left this week</div>
     <div id="cartList"></div>
-    <button class="cart-confirm" id="btnCartConfirm" disabled>담기</button>
+    <button class="cart-confirm" id="btnCartConfirm" disabled>Add</button>
   </div>
 </div>
 
 <!-- 필터 -->
 <div class="modal-overlay" id="modalFilter">
   <div class="modal">
-    <h3>필터 <span class="close-x" data-close>✕</span></h3>
-    <div class="modal-row" style="cursor:pointer" data-filter="all">전체보기</div>
-    <div class="modal-row" style="cursor:pointer" data-filter="routine">🔁 루틴만</div>
-    <div class="modal-row" style="cursor:pointer" data-filter="deferred">↪ 밀린 항목</div>
+    <h3>Filter <span class="close-x" data-close>✕</span></h3>
+    <div class="modal-row" style="cursor:pointer" data-filter="all">Show all</div>
+    <div class="modal-row" style="cursor:pointer" data-filter="routine">🔁 Routines only</div>
+    <div class="modal-row" style="cursor:pointer" data-filter="deferred">↪ Deferred</div>
   </div>
 </div>
 
 <!-- 테마색 -->
 <div class="modal-overlay" id="modalTheme">
   <div class="modal">
-    <h3>테마색 <span class="close-x" data-close>✕</span></h3>
+    <h3>Theme color <span class="close-x" data-close>✕</span></h3>
     <div class="swatch-grid" id="themeSwatches"></div>
   </div>
 </div>
@@ -264,11 +264,11 @@ body::before{
 <!-- 루틴 -->
 <div class="modal-overlay" id="modalRoutines">
   <div class="modal">
-    <h3>루틴 관리 <span class="close-x" data-close>✕</span></h3>
+    <h3>Routines <span class="close-x" data-close>✕</span></h3>
     <div id="routineList"></div>
     <div class="modal-add-row">
-      <input type="text" id="newRoutineName" placeholder="매일 반복할 항목">
-      <button id="btnAddRoutine">추가</button>
+      <input type="text" id="newRoutineName" placeholder="Something to do every day">
+      <button id="btnAddRoutine">Add</button>
     </div>
   </div>
 </div>
@@ -338,7 +338,8 @@ function categoryIdByName(name) { const c = appSettings.categories.find(c => c.n
    그래서 한 번이라도 루틴이었던 이름은 이 기기에 영구히 기억해 둡니다. */
 const ROUTINE_NAMES_KEY = 'receipt-routine-names-seen';
 const LEGACY_ROUTINE_NAMES = ['말해보카', '영어 강의 듣기', '영어 복습', '일기 쓰기 eng', '일기쓰기eng', '일기(eng) 쓰기',
-  '야옹 화장실 청소', '듀오링고', '일기 문법 수정', '플랭크', '헤이링', '영어 강의 복습'];
+  '야옹 화장실 청소', '듀오링고', '일기 문법 수정', '플랭크', '헤이링', '영어 강의 복습',
+  'Duolingo', 'eng Lecture', 'eng Review', 'Write eng Diary', 'fix Journal Grammar'];
 let routineNamesSeen = new Set();
 try { routineNamesSeen = new Set(JSON.parse(localStorage.getItem(ROUTINE_NAMES_KEY) || '[]')); } catch (e) {}
 function rememberRoutineNames(names) {
@@ -512,11 +513,11 @@ function render() {
 
   const el = document.getElementById('rList');
   const headerDate = new Date(t + 'T00:00:00');
-  document.getElementById('rDate').textContent = headerDate.toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short' });
+  document.getElementById('rDate').textContent = headerDate.toLocaleDateString('en-US', { year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short' });
   document.getElementById('rTitle').textContent = (appSettings.title || "TODAY'S TO-DO").toUpperCase();
 
   if (!list.length) {
-    el.innerHTML = `<div class="r-empty">${(todos[t] || []).length ? '조건에 맞는 항목이 없어요' : '오늘 등록된 항목이 없어요'}</div>`;
+    el.innerHTML = `<div class="r-empty">${(todos[t] || []).length ? 'No matching items' : 'Nothing on the list today'}</div>`;
   } else {
     el.innerHTML = list.map((item) => {
       const realIdx = (todos[t] || []).indexOf(item);
@@ -528,8 +529,8 @@ function render() {
         ${dot ? `<span class="r-cat-dot" style="background:${dot}"></span>` : ''}
         <span class="r-text ${item.deferred ? 'r-deferred' : ''}" contenteditable="true">${esc(item.text)}</span>
         <div class="r-actions">
-          <button class="r-icon-btn r-highlight-btn ${isHl ? 'active-highlight' : ''}" title="하이라이트"><svg viewBox="0 0 24 24" fill="${isHl ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.9 6.3L21 9.3l-4.5 4.4 1 6.3L12 17l-5.5 3 1-6.3L3 9.3l6.1-1L12 2z"/></svg></button>
-          <button class="r-icon-btn r-del-btn" title="삭제"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>
+          <button class="r-icon-btn r-highlight-btn ${isHl ? 'active-highlight' : ''}" title="Highlight"><svg viewBox="0 0 24 24" fill="${isHl ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.9 6.3L21 9.3l-4.5 4.4 1 6.3L12 17l-5.5 3 1-6.3L3 9.3l6.1-1L12 2z"/></svg></button>
+          <button class="r-icon-btn r-del-btn" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>
         </div>
       </div>`;
     }).join('');
@@ -649,6 +650,14 @@ function autoPush(item, dateStr) {
   pushQueues.set(key, next);
   return next;
 }
+// 그날 체크한 개수: 루틴 / 직접 쓴 항목(장바구니 항목 제외) — 12 Week Year의 "3개 이상 / 1개 이상" 판정용
+function dayStats(dateStr) {
+  const done = (todos[dateStr] || []).filter(i => i.completed);
+  return {
+    routineDone: done.filter(i => i.routineId || i.isRoutine).length,
+    ownDone: done.filter(i => !i.routineId && !i.isRoutine && !i.habitId).length
+  };
+}
 async function doPush(item, dateStr) {
   try {
     const payload = {
@@ -658,6 +667,7 @@ async function doPush(item, dateStr) {
       routine: !!(item.routineId || item.isRoutine),
       deferred: !!item.deferred, subtasks: serializeSubtasks(item.subtasks),
       habitId: item.habitId || null,
+      dayStats: dayStats(dateStr),
       updatedAt: new Date(item.updatedAt || Date.now()).toISOString()
     };
     const r = await fetch('/api/notion?app=todo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: [payload] }) });
@@ -975,11 +985,11 @@ function alreadyInToday(h) {
 function renderCart() {
   const list = document.getElementById('cartList');
   const btn = document.getElementById('btnCartConfirm');
-  if (!cartData) { list.innerHTML = `<div class="r-empty">불러오는 중...</div>`; btn.disabled = true; return; }
+  if (!cartData) { list.innerHTML = `<div class="r-empty">Loading...</div>`; btn.disabled = true; return; }
   if (cartData.error) { list.innerHTML = `<div class="r-empty">${esc(cartData.error)}</div>`; btn.disabled = true; return; }
 
   const fmt = (s) => s.slice(5).replace('-', '/');
-  document.getElementById('cartSub').textContent = `이번 주 남은 일 · ${fmt(cartData.weekStart)} – ${fmt(cartData.weekEnd)}`;
+  document.getElementById('cartSub').textContent = `Left this week · ${fmt(cartData.weekStart)} – ${fmt(cartData.weekEnd)}`;
   // 루틴으로 매일 자동으로 담기는 습관(헤이링·말해보카·일기·영어 강의)은 장바구니에서 빼요.
   // 단 운동은 플랭크 말고 다른 운동을 하는 날도 있어서 계속 보여줘요(keepInCart).
   const routineHabitIds = new Set((appSettings.routines || []).map(r => normId(r.habitId)).filter(Boolean));
@@ -992,18 +1002,18 @@ function renderCart() {
     const pct = Math.round(h.count / h.target * 100);
     const inToday = alreadyInToday(h);
     const blocked = inToday || h.doneToday;
-    const tag = h.doneToday ? '완료' : (inToday ? '담김' : '');
+    const tag = h.doneToday ? 'Done' : (inToday ? 'Added' : '');
     return `<div class="cart-row ${blocked ? 'disabled' : ''}" data-id="${h.id}">
       ${tag ? `<span class="cart-tag">${tag}</span>` : `<input type="checkbox" class="r-check" ${cartSelected.has(h.id) ? 'checked' : ''} tabindex="-1">`}
       <div class="cart-info">
         <div class="cart-name">${esc(h.name)}</div>
-        <div class="cart-meta">${h.count}/${h.target}회${h.category ? ' · ' + esc(h.category) : ''}</div>
+        <div class="cart-meta">${h.count}/${h.target}${h.category ? ' · ' + esc(h.category) : ''}</div>
       </div>
       <span class="cart-pct">${pct}%</span>
       ${ringSvg(pct)}
     </div>`;
-  }).join('') : `<div class="r-empty">이번 주 목표를 모두 채웠어요 ✓</div>`;
-  if (remaining.length && finished) list.insertAdjacentHTML('beforeend', `<div class="cart-done-note">이번 주 목표를 채운 습관 ${finished}개는 숨겼어요</div>`);
+  }).join('') : `<div class="r-empty">All weekly goals done ✓</div>`;
+  if (remaining.length && finished) list.insertAdjacentHTML('beforeend', `<div class="cart-done-note">${finished} finished this week (hidden)</div>`);
 
   list.querySelectorAll('.cart-row:not(.disabled)').forEach(row => row.addEventListener('click', () => {
     const id = row.dataset.id;
@@ -1011,7 +1021,7 @@ function renderCart() {
     renderCart();
   }));
   btn.disabled = cartSelected.size === 0;
-  btn.textContent = cartSelected.size ? `${cartSelected.size}개 담기` : '담기';
+  btn.textContent = cartSelected.size ? `Add ${cartSelected.size}` : 'Add';
 }
 async function loadCart() {
   cartData = null; renderCart();
@@ -1020,10 +1030,10 @@ async function loadCart() {
   try {
     const r = await fetch(`/api/notion?app=todo&action=cart&date=${todayStr()}`, { signal: controller.signal });
     const data = await r.json();
-    if (!r.ok) throw new Error(data.error || '불러오기 실패');
+    if (!r.ok) throw new Error(data.error || 'Failed to load');
     cartData = data;
   } catch (e) {
-    cartData = { error: e.name === 'AbortError' ? '노션 응답이 늦어요. 잠시 후 다시 열어주세요' : e.message };
+    cartData = { error: e.name === 'AbortError' ? 'Notion is slow. Please reopen in a moment' : e.message };
   } finally { clearTimeout(timeoutId); }
   renderCart();
 }
@@ -1050,7 +1060,7 @@ document.getElementById('btnCartConfirm').addEventListener('click', () => {
   newItems.forEach(item => autoPush(item, t));
   cartSelected.clear();
   closeModal('modalCart');
-  if (newItems.length) showToast(`${newItems.length}개 담았어요`, true);
+  if (newItems.length) showToast(`Added ${newItems.length}`, true);
 });
 
 /* 검색 */
@@ -1062,7 +1072,7 @@ document.getElementById('searchInput').addEventListener('input', (e) => {
   const matches = [];
   Object.entries(todos).forEach(([d, list]) => (list || []).forEach(item => { if ((item.text || '').toLowerCase().includes(q)) matches.push({ date: d, item }); }));
   matches.sort((a, b) => b.date.localeCompare(a.date));
-  results.innerHTML = matches.length ? matches.map(m => `<div class="search-result-row"><div class="search-result-date">${m.date}${m.item.completed ? ' ✓' : ''}</div>${esc(m.item.text)}</div>`).join('') : `<div class="r-empty">결과가 없어요</div>`;
+  results.innerHTML = matches.length ? matches.map(m => `<div class="search-result-row"><div class="search-result-date">${m.date}${m.item.completed ? ' ✓' : ''}</div>${esc(m.item.text)}</div>`).join('') : `<div class="r-empty">No results</div>`;
 });
 
 /* 필터 */
@@ -1095,29 +1105,29 @@ async function loadHabitOptions() {
   try {
     const r = await fetch('/api/notion?app=todo&action=habits', { signal: controller.signal });
     const data = await r.json();
-    if (!r.ok) throw new Error(data.error || '습관 목록을 못 불러왔어요');
+    if (!r.ok) throw new Error(data.error || 'Couldn\'t load habits');
     habitOptions = data.items || [];
     habitOptionsError = '';
   } catch (e) {
-    habitOptionsError = e.name === 'AbortError' ? '노션 응답이 늦어요' : e.message;
+    habitOptionsError = e.name === 'AbortError' ? 'Notion is slow' : e.message;
   } finally { clearTimeout(timeoutId); }
   renderRoutineList();
   return habitOptions;
 }
 function habitSelectHtml(r) {
   if (!habitOptions) {
-    const msg = habitOptionsError ? `연결 목록 실패: ${esc(habitOptionsError)}` : '습관 목록 불러오는 중...';
+    const msg = habitOptionsError ? `Couldn't load: ${esc(habitOptionsError)}` : 'Loading habits...';
     return `<span>${msg}</span>`;
   }
-  if (!habitOptions.length) return `<span>연결할 습관이 없어요</span>`;
+  if (!habitOptions.length) return `<span>No habits to link</span>`;
   const cur = r.habitId || '';
   const byCat = {};
-  habitOptions.forEach(h => { (byCat[h.category || '기타'] = byCat[h.category || '기타'] || []).push(h); });
+  habitOptions.forEach(h => { (byCat[h.category || 'Etc'] = byCat[h.category || 'Etc'] || []).push(h); });
   const groups = Object.entries(byCat).map(([cat, hs]) => `<optgroup label="${esc(cat)}">` +
     hs.map(h => `<option value="${esc(h.id)}" ${normId(h.id) === normId(cur) ? 'selected' : ''}>${esc(h.name)}</option>`).join('') +
     `</optgroup>`).join('');
   return `<span>12WY</span><select class="routine-habit" data-id="${r.id}">
-    <option value="" ${cur ? '' : 'selected'}>연결 안 함</option>${groups}</select>`;
+    <option value="" ${cur ? '' : 'selected'}>Not linked</option>${groups}</select>`;
 }
 
 function renderRoutineList() {
@@ -1126,18 +1136,18 @@ function renderRoutineList() {
   try {
     const st = JSON.parse(localStorage.getItem(ROUTINE_STATUS_KEY) || 'null');
     if (st) {
-      const hm = new Date(st.at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+      const hm = new Date(st.at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
       statusHtml = st.ok
-        ? `<div class="r-empty" style="font-size:12px;padding:4px 0 8px">${BUILD_VERSION} · 노션 동기화 정상 · ${st.count}개 · ${hm}</div>`
-        : `<div class="r-empty" style="font-size:12px;padding:4px 0 8px;color:#c0392b">${BUILD_VERSION} · 노션 동기화 실패 (${hm}): ${esc(st.msg || '')}</div>`;
-    } else statusHtml = `<div class="r-empty" style="font-size:12px;padding:4px 0 8px">${BUILD_VERSION} · 노션 동기화 기록 없음</div>`;
+        ? `<div class="r-empty" style="font-size:12px;padding:4px 0 8px">${BUILD_VERSION} · Notion synced · ${st.count} · ${hm}</div>`
+        : `<div class="r-empty" style="font-size:12px;padding:4px 0 8px;color:#c0392b">${BUILD_VERSION} · Notion sync failed (${hm}): ${esc(st.msg || '')}</div>`;
+    } else statusHtml = `<div class="r-empty" style="font-size:12px;padding:4px 0 8px">${BUILD_VERSION} · No sync yet</div>`;
   } catch (e) {}
   el.innerHTML = statusHtml + (appSettings.routines.length ? appSettings.routines.map(r => `
     <div class="routine-row">
-      <div class="routine-head"><span>🔁 ${esc(r.text)}</span><button class="modal-del" data-id="${r.id}">삭제</button></div>
+      <div class="routine-head"><span>🔁 ${esc(r.text)}</span><button class="modal-del" data-id="${r.id}">Delete</button></div>
       <div class="routine-link">${habitSelectHtml(r)}</div>
     </div>
-  `).join('') : `<div class="r-empty">루틴이 없어요</div>`);
+  `).join('') : `<div class="r-empty">No routines</div>`);
   // 연결을 고르면 바로 저장하고 노션에도 올려요
   el.querySelectorAll('.routine-habit').forEach(sel => sel.addEventListener('change', () => {
     const r = appSettings.routines.find(x => x.id === sel.dataset.id);
@@ -1154,7 +1164,7 @@ function renderRoutineList() {
       autoPush(item, t);
     });
     saveTodos();
-    showToast(r.habitId ? '연결했어요' : '연결을 풀었어요', true);
+    showToast(r.habitId ? 'Linked' : 'Unlinked', true);
   }));
   el.querySelectorAll('.modal-del').forEach(b => b.addEventListener('click', () => {
     const gone = appSettings.routines.find(r => r.id === b.dataset.id);
@@ -1184,7 +1194,7 @@ document.getElementById('btnAddRoutine').addEventListener('click', () => {
    - 이 기기에만 있고 노션에 올린 적 없는 건 노션에 올림
    - 노션에 올린 적 있는데 노션에서 사라진 건 다른 기기에서 지운 것 → 이 기기에서도 지움 */
 const ROUTINE_PENDING_DEL_KEY = 'receipt-routine-pending-del';
-const BUILD_VERSION = 'v42';
+const BUILD_VERSION = 'v48';
 console.log('[toisty todo] build', BUILD_VERSION);
 const ROUTINE_STATUS_KEY = 'receipt-routine-sync-status';
 function setRoutineStatus(st) {
@@ -1260,7 +1270,7 @@ async function syncRoutines() {
     const item = { id, text: rr.text, days: (l && l.days) || [0, 1, 2, 3, 4, 5, 6], skipDates: (l && l.skipDates) || [], notionPageId: rr.notionPageId };
     // 습관 연결은 노션이 기준이에요 (어느 기기에서 골라도 모든 기기에 적용되게)
     if (rr.habitId) item.habitId = rr.habitId;
-    else if (l && l.habitId) { item.habitId = l.habitId; toPushHabit.push(item); }
+    else if (l && l.habitId && l.unsynced) { item.habitId = l.habitId; toPushHabit.push(item); }
     merged.push(item);
     if (!rr.appId) toPush.push(item); // 노션에서 직접 손으로 추가한 줄 → App ID를 채워 넣음
   });
@@ -1314,7 +1324,7 @@ document.getElementById('btnExport').addEventListener('click', async () => {
   try {
     const canvas = await html2canvas(target, { backgroundColor: null, scale: 2 });
     const a = document.createElement('a');
-    a.download = `영수증_${todayStr()}.png`;
+    a.download = `receipt_${todayStr()}.png`;
     a.href = canvas.toDataURL('image/png');
     a.click();
   } catch (e) { console.warn('저장 실패:', e.message); }
@@ -1322,7 +1332,7 @@ document.getElementById('btnExport').addEventListener('click', async () => {
 
 /* 타이틀 수정 */
 document.getElementById('rTitle').addEventListener('click', () => {
-  const val = prompt('타이틀을 입력하세요', appSettings.title || 'Daily');
+  const val = prompt('Enter a title', appSettings.title || 'Daily');
   if (val === null) return;
   appSettings.title = val.trim() || 'Daily';
   saveSettings(); render();
@@ -1352,16 +1362,16 @@ function hideToast() { const toast = document.getElementById('r-toast'); if (toa
 
 /* 동기화 버튼 - 아이콘 모양은 그대로 두고, 상태는 토스트로만 표시 */
 document.getElementById('btnSync').addEventListener('click', async () => {
-  showToast('동기화 중...', false);
+  showToast('Syncing...', false);
   try {
     const changed = await pullFromNotion(true);
     const rolloverChanged = rollover();
     const routineChanged = spawnRoutines();
     if (changed || rolloverChanged || routineChanged) render();
-    showToast('동기화 완료', true);
+    showToast('Synced', true);
   } catch (e) {
     console.warn(e.message);
-    showToast('동기화 실패', true);
+    showToast('Sync failed', true);
   }
 });
 

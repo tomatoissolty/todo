@@ -524,9 +524,9 @@ function traceFromPage(page) {
 // (루틴을 영어 이름으로 바꾼 뒤 연결이 끊겨서 해빗트래커에 기록이 안 들어갔어요)
 const HABIT_LINKS = [
   { names: ['헤이링', 'Heyring'], habitId: 'fdca2001-420a-82dc-aaf5-81c5957bbb25', label: '🎧 Use Heyring for 15 minutes' },
-  { names: ['말해보카'], habitId: '3e7a2001-420a-8100-84ee-f33925ce33c5', label: '🏆 Earn at least 1 trophy' },
+  { names: ['말해보카', 'Malhaeboca'], habitId: '3e7a2001-420a-8100-84ee-f33925ce33c5', label: '🏆 Earn at least 1 trophy' },
   // 일기 쓰기 / 문법 수정은 둘 중 하나만 해도 같은 습관 1회로 쳐요
-  { names: ['일기 쓰기 eng', '일기 문법 수정', 'Write English diary', 'Fix diary grammar', 'Write eng Diary', 'fix Journal Grammar'], habitId: '12da2001-420a-837b-ad86-010dce9ca18b', label: '✏️ Write a journal entry or fix its grammar' },
+  { names: ['일기 쓰기 eng', '일기 문법 수정', 'Write English diary', 'Fix diary grammar', 'Write eng Diary', 'fix Journal Grammar', 'Write English journal (short)', 'Write English journal (long)'], habitId: '12da2001-420a-837b-ad86-010dce9ca18b', label: '✏️ Write a journal entry or fix its grammar' },
   { names: ['영어 강의 듣기', 'English lecture', 'eng Lecture'], habitId: '3e7a2001-420a-812b-9a94-c8c5eeaeee34', label: '📺 Watch English lessons (2+ videos)' },
   // 운동 습관은 "플랭크 1분 이상"으로 정했으니 플랭크 체크를 운동 1회로 기록해요.
   // keepInCart: 다른 운동을 하고 싶은 날도 있어서, 자동 기록되더라도 장바구니에는 계속 보여줘요.
@@ -534,23 +534,63 @@ const HABIT_LINKS = [
 ];
 const normName = (s) => String(s || '').replace(/\s+/g, '').toLowerCase();
 const normId = (s) => String(s || '').replace(/-/g, '').toLowerCase();
-function findHabitLink(name) {
+
+// --- 12 Week Year 사이클 ---
+// 할 일의 "날짜"로 어느 사이클 페이지에 기록할지 정해요.
+// CYCLE2_START 전 날짜 → 기존 12 Week Year 페이지 / 그날부터 → "12 Week Year · Cycle 2" 페이지.
+// 그래서 새 페이지에는 시작 전 기록이, 기존 페이지에는 시작 후 기록이 들어가지 않아요.
+const CYCLE2_START = '2026-12-28';
+const CYCLE2_HABIT_LINKS = [
+  { names: ['Wake up in the morning (AM)'], habitId: '01da2001-420a-83c2-8887-81b790968138', label: '⏰ Wake up in the morning (AM)' },
+  { names: ['Sleep 7+ hours'], habitId: '2d1a2001-420a-83bc-ba87-81fede40f511', label: '😴 Get more than 7 hours of sleep' },
+  // 일기는 short / long 어느 쪽을 체크해도 같은 액션이에요
+  { names: ['Write English journal (short)', 'Write English journal (long)', 'Write eng Diary', 'Write English diary', '일기 쓰기 eng'], habitId: 'e9ea2001-420a-8244-9e74-818ce267a9e7', label: '📝 Write English journal (short or long)' },
+  { names: ['Upload journal photos to Claude'], habitId: '3bca2001-420a-8233-a411-0166fe14de6a', label: '📸 Take pictures and upload to Claude' },
+  { names: ['Fix journal grammar', 'Fix diary grammar', '일기 문법 수정'], habitId: 'b15a2001-420a-8214-86f1-01a36e3f5f83', label: '🔧 Fix the grammar of journal entry' },
+  { names: ['Upload fixed journal to Notion'], habitId: '884a2001-420a-8266-aeb1-012837ef44fb', label: '🖼️ Upload fixed journal pictures to Notion' }
+];
+// 할 일 개수로 자동 체크되는 액션 (장바구니·루틴 연결 목록에는 안 보여요)
+const AGG_ROUTINE = { habitId: '031a2001-420a-8276-a74b-81d43f820bb5', label: '📋 Do at least 3 things on my daily to-do list', min: 3 };
+const AGG_OWN = { habitId: '816a2001-420a-8215-af44-01a8e8560643', label: '✅ Do at least 1 of those things every day', min: 1 };
+const AGG_IDS = new Set([AGG_ROUTINE, AGG_OWN].map(a => normId(a.habitId)));
+
+function cycleFor(date) {
+  const two = String(date || '').slice(0, 10) >= CYCLE2_START;
+  return two
+    ? { two, habitsDb: '600a2001420a8234ad6181c412281bd3', logDb: '0b4a2001420a83c2af5c01c170849b87', links: CYCLE2_HABIT_LINKS }
+    : { two, habitsDb: habitsDbId(), logDb: habitLogDbId(), links: HABIT_LINKS };
+}
+
+// 항목이 들고 있는 습관 ID가 그 사이클의 것인지 확인하려고 ID 목록을 잠깐 기억해 둬요
+const habitIdCache = new Map();
+async function habitIdsOf(dbId) {
+  const hit = habitIdCache.get(dbId);
+  if (hit && Date.now() - hit.at < 60 * 1000) return hit.ids;
+  const ids = new Set((await notionQueryAll(dbId)).map(h => normId(h.id)));
+  habitIdCache.set(dbId, { at: Date.now(), ids });
+  return ids;
+}
+
+function findHabitLink(name, links) {
   const n = normName(name);
-  return HABIT_LINKS.find(l => l.names.some(x => normName(x) === n)) || null;
+  return links.find(l => l.names.some(x => normName(x) === n)) || null;
 }
 // 장바구니로 담은 항목은 습관 ID를 직접 갖고 있고, 루틴(헤이링 등)은 이름으로 습관을 찾아요.
-function resolveHabitLink(item) {
+// 다른 사이클의 습관 ID를 들고 있으면 무시하고 이름으로 찾아요.
+async function resolveHabitLink(item, cycle) {
   if (item.habitId) {
-    const known = HABIT_LINKS.find(l => normId(l.habitId) === normId(item.habitId));
-    return { habitId: item.habitId, label: known ? known.label : (item.name || ''), names: known ? known.names : [] };
+    const known = cycle.links.find(l => normId(l.habitId) === normId(item.habitId));
+    if (known || (await habitIdsOf(cycle.habitsDb)).has(normId(item.habitId))) {
+      return { habitId: item.habitId, label: known ? known.label : (item.name || ''), names: known ? known.names : [] };
+    }
   }
-  return findHabitLink(item.name);
+  return findHabitLink(item.name, cycle.links);
 }
 
 // 고정항목 설정에서 "어떤 습관에 연결할까" 고르는 목록 (진행 중인 습관만)
 async function listHabits() {
-  const habits = await notionQueryAll(habitsDbId());
-  return habits.map(h => {
+  const habits = await notionQueryAll(cycleFor(CYCLE2_START).habitsDb);
+  return habits.filter(h => !AGG_IDS.has(normId(h.id))).map(h => {
     const p = h.properties || {};
     return {
       id: h.id,
@@ -593,79 +633,130 @@ async function notionQueryAll(dbId, filter) {
   return all;
 }
 
-async function syncHabitLog(item, todoDbId) {
-  const habitDbId = habitLogDbId();
-  if (!habitDbId || !item || !item.date) return;
-  const link = resolveHabitLink(item);
-  if (!link) return;
-  // 날짜는 할 일이 속한 날짜 그대로 써요. 앱이 하루를 새벽 기준으로 나누므로,
-  // 새벽에 체크해도 할 일이 속한 "어제" 날짜로 기록돼요.
-  const date = String(item.date).slice(0, 10);
+const plain = (prop) => ((prop && (prop.rich_text || prop.title)) || []).map(x => x.plain_text).join('');
 
-  const logsThatDay = await notionQuery(habitDbId, {
+async function habitLogsOn(cycle, habitId, date) {
+  return notionQuery(cycle.logDb, {
     and: [
-      { property: 'Habit', relation: { contains: link.habitId } },
+      { property: 'Habit', relation: { contains: habitId } },
       { property: 'Date', date: { equals: date } }
     ]
   });
-
-  if (item.completed) {
-    if (logsThatDay.length > 0) return; // 이미 그날 기록이 있으면 또 만들지 않음 (하루 1회)
-    const r = await fetch('https://api.notion.com/v1/pages', {
-      method: 'POST', headers: notionHeaders(),
-      body: JSON.stringify({
-        parent: { database_id: habitDbId },
-        properties: {
-          'Name': { title: [{ text: { content: link.label } }] },
-          'Date': { date: { start: date } },
-          'Habit': { relation: [{ id: link.habitId }] },
-          'From Todo': { checkbox: true }
-        }
-      })
-    });
-    if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.message || '해빗 기록 생성 실패'); }
-    return;
+}
+async function archivePages(pages) {
+  await Promise.all(pages.map(p => fetch(`https://api.notion.com/v1/pages/${p.id}`, {
+    method: 'PATCH', headers: notionHeaders(), body: JSON.stringify({ archived: true })
+  })));
+}
+// 그날 기록이 없으면 하나 만들어요 (하루 1회)
+async function ensureLog(cycle, habitId, label, date) {
+  if ((await habitLogsOn(cycle, habitId, date)).length > 0) return;
+  const r = await fetch('https://api.notion.com/v1/pages', {
+    method: 'POST', headers: notionHeaders(),
+    body: JSON.stringify({
+      parent: { database_id: cycle.logDb },
+      properties: {
+        'Name': { title: [{ text: { content: label } }] },
+        'Date': { date: { start: date } },
+        'Habit': { relation: [{ id: habitId }] },
+        'From Todo': { checkbox: true }
+      }
+    })
+  });
+  if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.message || 'Failed to create habit log'); }
+  // 두 저장 요청이 동시에 들어와 기록이 2개 생겼으면 먼저 것만 남겨요
+  const auto = (await habitLogsOn(cycle, habitId, date)).filter(p => p.properties?.['From Todo']?.checkbox);
+  if (auto.length > 1) {
+    auto.sort((a, b) => String(a.created_time).localeCompare(String(b.created_time)) || a.id.localeCompare(b.id));
+    await archivePages(auto.slice(1));
   }
+}
+const doneTodosOn = (todoDbId, date) => notionQueryAll(todoDbId, {
+  and: [
+    { property: 'Date', date: { equals: date } },
+    { property: 'Completed', checkbox: { equals: true } }
+  ]
+});
+const isSamePage = (p, item, pageId) =>
+  (pageId && normId(p.id) === normId(pageId)) || (!!item.appId && plain(p.properties?.['App ID']) === String(item.appId));
+
+// 체크한 할 일에 연결된 습관 1개를 기록하거나 지워요
+async function syncLinkedHabit(item, todoDbId, cycle, date, pageId) {
+  const link = await resolveHabitLink(item, cycle);
+  if (!link) return;
+  if (item.completed) { await ensureLog(cycle, link.habitId, link.label, date); return; }
 
   // 체크 해제(또는 미완료 상태로 저장): 자동으로 만든 기록만 지워요. 트래커에서 직접 누른 기록은 안 건드림.
-  const autoLogs = logsThatDay.filter(p => p.properties?.['From Todo']?.checkbox);
+  const autoLogs = (await habitLogsOn(cycle, link.habitId, date)).filter(p => p.properties?.['From Todo']?.checkbox);
   if (autoLogs.length === 0) return;
   // 같은 습관에 묶인 다른 할 일이 그날 완료돼 있으면 기록 유지
-  // (일기 쓰기 ↔ 문법 수정, 루틴 "헤이링" ↔ 장바구니로 담은 헤이링 습관 등)
-  const doneThatDay = await notionQuery(todoDbId, {
-    and: [
-      { property: 'Date', date: { equals: date } },
-      { property: 'Completed', checkbox: { equals: true } }
-    ]
-  });
-  const siblingDone = doneThatDay.some(p => {
-    const appId = (p.properties?.['App ID']?.rich_text || []).map(x => x.plain_text).join('');
-    if (item.appId && appId === String(item.appId)) return false;
-    const hid = (p.properties?.['Habit ID']?.rich_text || []).map(x => x.plain_text).join('');
+  // (일기 short ↔ long, 루틴 "헤이링" ↔ 장바구니로 담은 헤이링 습관 등)
+  const siblingDone = (await doneTodosOn(todoDbId, date)).some(p => {
+    if (isSamePage(p, item, pageId)) return false;
+    const hid = plain(p.properties?.['Habit ID']);
     if (hid && normId(hid) === normId(link.habitId)) return true;
-    const t = (p.properties?.['Name']?.title || []).map(x => x.plain_text).join('');
+    const t = plain(p.properties?.['Name']);
     return link.names.some(x => normName(x) === normName(t));
   });
   if (siblingDone) return;
-  await Promise.all(autoLogs.map(p => fetch(`https://api.notion.com/v1/pages/${p.id}`, {
-    method: 'PATCH', headers: notionHeaders(), body: JSON.stringify({ archived: true })
-  })));
+  await archivePages(autoLogs);
+}
+
+// Cycle 2: 루틴 3개 이상 / 직접 쓴 항목 1개 이상 체크하면 해당 액션을 자동 기록해요
+async function syncDailyTotals(item, todoDbId, cycle, date, pageId) {
+  const stats = item.dayStats || {};
+  let query;
+  const load = () => (query = query || doneTodosOn(todoDbId, date));
+
+  const run = async (agg, clientCount, isKind) => {
+    if (item.completed && clientCount >= agg.min) return ensureLog(cycle, agg.habitId, agg.label, date);
+    // 앱이 보낸 개수가 모자라면 노션 기록도 확인해요 (다른 기기에서 체크한 것이 있을 수 있어요)
+    const all = await load();
+    let cur = all.find(p => isSamePage(p, item, pageId));
+    let count = all.filter(p => p !== cur && isKind(!!p.properties?.['Routine']?.checkbox, plain(p.properties?.['Habit ID']))).length;
+    const routine = !!(item.routine || cur?.properties?.['Routine']?.checkbox);
+    if (item.completed && isKind(routine, item.habitId || plain(cur?.properties?.['Habit ID']))) count++;
+    count = Math.max(count, clientCount);
+    if (count >= agg.min) return ensureLog(cycle, agg.habitId, agg.label, date);
+    const auto = (await habitLogsOn(cycle, agg.habitId, date)).filter(p => p.properties?.['From Todo']?.checkbox);
+    await archivePages(auto);
+  };
+
+  await Promise.all([
+    run(AGG_ROUTINE, Number(stats.routineDone) || 0, (routine) => routine),
+    run(AGG_OWN, Number(stats.ownDone) || 0, (routine, habitId) => !routine && !habitId)
+  ]);
+}
+
+async function syncHabitLog(item, todoDbId, pageId) {
+  if (!item || !item.date) return;
+  // 방금 만들어진 미완료 항목(아침에 루틴이 한꺼번에 생성될 때 등)은 기록할 게 없어요
+  if (!item.completed && !item.notionPageId) return;
+  // 날짜는 할 일이 속한 날짜 그대로 써요. 앱이 하루를 새벽 기준으로 나누므로,
+  // 새벽에 체크해도 할 일이 속한 "어제" 날짜로 기록돼요.
+  const date = String(item.date).slice(0, 10);
+  const cycle = cycleFor(date);
+  const jobs = [syncLinkedHabit(item, todoDbId, cycle, date, pageId)];
+  if (cycle.two) jobs.push(syncDailyTotals(item, todoDbId, cycle, date, pageId));
+  const failed = (await Promise.allSettled(jobs)).find(x => x.status === 'rejected');
+  if (failed) throw failed.reason;
 }
 
 // --- 오늘 할 일 장바구니: 이번 주 습관별 달성 현황 ---
 // date(YYYY-MM-DD, 앱 기준 "오늘")가 속한 월~일 한 주 동안 각 습관을 며칠 했는지 세요.
 // 쉬고 있는 습관(습관이나 목표가 On hold)은 Weekly Target이 0이라 빠져요.
-const CATEGORY_ORDER = ['English', 'Health', 'Blog', 'Stock Images', 'Video'];
+const CATEGORY_ORDER = ['English', 'Health', 'Blog', 'Design', 'Stock Images', 'Video', 'Routine'];
 async function buildHabitCart(dateStr) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || ''))) throw new Error('date 값이 필요해요 (YYYY-MM-DD)');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || ''))) throw new Error('date is required (YYYY-MM-DD)');
   const d = new Date(dateStr + 'T00:00:00Z');
   const mon = new Date(d); mon.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
   const sun = new Date(mon); sun.setUTCDate(mon.getUTCDate() + 6);
   const iso = (x) => x.toISOString().slice(0, 10);
 
+  const cycle = cycleFor(dateStr);
   const [habits, logs] = await Promise.all([
-    notionQueryAll(habitsDbId()),
-    notionQueryAll(habitLogDbId(), {
+    notionQueryAll(cycle.habitsDb),
+    notionQueryAll(cycle.logDb, {
       and: [
         { property: 'Date', date: { on_or_after: iso(mon) } },
         { property: 'Date', date: { on_or_before: iso(sun) } }
@@ -684,7 +775,7 @@ async function buildHabitCart(dateStr) {
     });
   });
 
-  const items = habits.map(h => {
+  const items = habits.filter(h => !AGG_IDS.has(normId(h.id))).map(h => {
     const p = h.properties || {};
     const name = (p['Habit']?.title || []).map(t => t.plain_text).join('').trim();
     let target = p['Weekly Target']?.formula?.number;
@@ -694,7 +785,7 @@ async function buildHabitCart(dateStr) {
       target = paused ? 0 : (parseInt(p['Per Week']?.select?.name || '', 10) || 0);
     }
     const days = daysByHabit[normId(h.id)] || new Set();
-    const link = HABIT_LINKS.find(l => normId(l.habitId) === normId(h.id));
+    const link = cycle.links.find(l => normId(l.habitId) === normId(h.id));
     return {
       id: h.id, name, target, count: days.size,
       doneToday: days.has(dateStr),
@@ -934,7 +1025,7 @@ module.exports = async (req, res) => {
       try {
         res.status(200).json(await buildHabitCart(req.query.date));
       } catch (e) {
-        res.status(500).json({ error: `습관 목록을 못 불러왔어요: ${e.message}` });
+        res.status(500).json({ error: `Couldn't load habits: ${e.message}` });
       }
       return;
     }
@@ -1044,7 +1135,7 @@ module.exports = async (req, res) => {
         }
         // 할 일 저장이 끝난 뒤 해빗 트래커 연동 - 실패해도 할 일 동기화는 절대 막지 않음
         if (appKey === 'todo') {
-          try { await syncHabitLog(item, databaseId); }
+          try { await syncHabitLog(item, databaseId, results[results.length - 1].notionPageId); }
           catch (e) { console.error('[habit-sync]', e.message); }
         }
       }
