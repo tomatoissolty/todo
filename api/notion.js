@@ -549,6 +549,7 @@ const CYCLE2_HABIT_LINKS = [
   { names: ['English lecture', 'eng Lecture', '영어 강의 듣기'], habitId: '441a2001-420a-8119-9a52-dfd85b8501f0', label: '📺 Watch an English lecture' },
   // 헤이링·말해보카 둘 중 하나만 해도 그날 1회
   { names: ['Heyring', '헤이링', 'Malhaeboca', '말해보카'], habitId: '441a2001-420a-81af-b373-c2eb96aa6714', label: '📱 Learning English using apps' },
+  { names: ['Plank', '플랭크'], habitId: '441a2001-420a-8168-82d2-e2e4cd3acec5', label: '💪 Do a plank' },
   { names: ['Upload journal photos to Claude'], habitId: '3bca2001-420a-8233-a411-0166fe14de6a', label: '📸 Take pictures and upload to Claude' },
   { names: ['Fix journal grammar', 'Fix diary grammar', '일기 문법 수정'], habitId: 'b15a2001-420a-8214-86f1-01a36e3f5f83', label: '🔧 Fix the grammar of journal entry' },
   { names: ['Upload fixed journal to Notion'], habitId: '884a2001-420a-8266-aeb1-012837ef44fb', label: '🖼️ Upload fixed journal pictures to Notion' }
@@ -574,9 +575,9 @@ async function habitIdsOf(dbId) { // 습관 ID → 카테고리
   habitIdCache.set(dbId, { at: Date.now(), ids });
   return ids;
 }
-// "3개 이상 / 1개 이상"에 세지 않는 것: Routine·Health 카테고리 액션에 연결된 할 일 (플랭크도 운동이라 제외)
+// "3개 이상 / 1개 이상"에 세지 않는 것: Routine·Health 카테고리 액션에 연결된 할 일 (플랭크만 예외로 세요)
 const NOT_COUNTED_CATEGORIES = new Set(['Routine', 'Health']);
-const NOT_COUNTED_NAMES = ['Plank', '플랭크'];
+const ALWAYS_COUNTED_NAMES = ['Plank', '플랭크'];
 
 function findHabitLink(name, links) {
   const n = normName(name);
@@ -713,7 +714,7 @@ async function syncLinkedHabit(item, todoDbId, cycle, date, pageId) {
 async function syncDailyTotals(item, todoDbId, cycle, date, pageId) {
   const categories = await habitIdsOf(cycle.habitsDb);
   const counted = (t) => {
-    if (NOT_COUNTED_NAMES.some(n => normName(n) === normName(t.name))) return false;
+    if (ALWAYS_COUNTED_NAMES.some(n => normName(n) === normName(t.name))) return true;
     const hid = t.habitId && categories.has(normId(t.habitId)) ? t.habitId : findHabitLink(t.name, cycle.links)?.habitId;
     return !(hid && NOT_COUNTED_CATEGORIES.has(categories.get(normId(hid))));
   };
