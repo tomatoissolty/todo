@@ -339,7 +339,8 @@ function categoryIdByName(name) { const c = appSettings.categories.find(c => c.n
 const ROUTINE_NAMES_KEY = 'receipt-routine-names-seen';
 const LEGACY_ROUTINE_NAMES = ['말해보카', '영어 강의 듣기', '영어 복습', '일기 쓰기 eng', '일기쓰기eng', '일기(eng) 쓰기',
   '야옹 화장실 청소', '듀오링고', '일기 문법 수정', '플랭크', '헤이링', '영어 강의 복습',
-  'Duolingo', 'eng Lecture', 'eng Review', 'Write eng Diary', 'fix Journal Grammar'];
+  'Duolingo', 'eng Lecture', 'eng Review', 'Write eng Diary', 'fix Journal Grammar',
+  'English review', 'Write English journal (short)', 'Write English journal (long)'];
 let routineNamesSeen = new Set();
 try { routineNamesSeen = new Set(JSON.parse(localStorage.getItem(ROUTINE_NAMES_KEY) || '[]')); } catch (e) {}
 function rememberRoutineNames(names) {
@@ -650,13 +651,10 @@ function autoPush(item, dateStr) {
   pushQueues.set(key, next);
   return next;
 }
-// 그날 체크한 개수: 루틴 / 직접 쓴 항목(장바구니 항목 제외) — 12 Week Year의 "3개 이상 / 1개 이상" 판정용
-function dayStats(dateStr) {
-  const done = (todos[dateStr] || []).filter(i => i.completed);
-  return {
-    routineDone: done.filter(i => i.routineId || i.isRoutine).length,
-    ownDone: done.filter(i => !i.routineId && !i.isRoutine && !i.habitId).length
-  };
+// 그날 체크한 항목 목록 — 12 Week Year의 "3개 이상 / 1개 이상" 판정용 (무엇을 셀지는 서버가 정해요)
+function dayDone(dateStr) {
+  return (todos[dateStr] || []).filter(i => i.completed)
+    .map(i => ({ name: i.text, habitId: i.habitId || null, routine: !!(i.routineId || i.isRoutine) }));
 }
 async function doPush(item, dateStr) {
   try {
@@ -667,7 +665,7 @@ async function doPush(item, dateStr) {
       routine: !!(item.routineId || item.isRoutine),
       deferred: !!item.deferred, subtasks: serializeSubtasks(item.subtasks),
       habitId: item.habitId || null,
-      dayStats: dayStats(dateStr),
+      dayDone: dayDone(dateStr),
       updatedAt: new Date(item.updatedAt || Date.now()).toISOString()
     };
     const r = await fetch('/api/notion?app=todo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: [payload] }) });
@@ -1194,7 +1192,7 @@ document.getElementById('btnAddRoutine').addEventListener('click', () => {
    - 이 기기에만 있고 노션에 올린 적 없는 건 노션에 올림
    - 노션에 올린 적 있는데 노션에서 사라진 건 다른 기기에서 지운 것 → 이 기기에서도 지움 */
 const ROUTINE_PENDING_DEL_KEY = 'receipt-routine-pending-del';
-const BUILD_VERSION = 'v48';
+const BUILD_VERSION = 'v50';
 console.log('[toisty todo] build', BUILD_VERSION);
 const ROUTINE_STATUS_KEY = 'receipt-routine-sync-status';
 function setRoutineStatus(st) {

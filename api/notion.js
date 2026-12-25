@@ -526,7 +526,7 @@ const HABIT_LINKS = [
   { names: ['헤이링', 'Heyring'], habitId: 'fdca2001-420a-82dc-aaf5-81c5957bbb25', label: '🎧 Use Heyring for 15 minutes' },
   { names: ['말해보카', 'Malhaeboca'], habitId: '3e7a2001-420a-8100-84ee-f33925ce33c5', label: '🏆 Earn at least 1 trophy' },
   // 일기 쓰기 / 문법 수정은 둘 중 하나만 해도 같은 습관 1회로 쳐요
-  { names: ['일기 쓰기 eng', '일기 문법 수정', 'Write English diary', 'Fix diary grammar', 'Write eng Diary', 'fix Journal Grammar', 'Write English journal (short)', 'Write English journal (long)'], habitId: '12da2001-420a-837b-ad86-010dce9ca18b', label: '✏️ Write a journal entry or fix its grammar' },
+  { names: ['일기 쓰기 eng', '일기 문법 수정', 'Write English diary', 'Fix diary grammar', 'Write eng Diary', 'fix Journal Grammar', 'Write English journal (short)', 'Write English journal (long)', 'Write eng diary (short)', 'Write eng diary (long)'], habitId: '12da2001-420a-837b-ad86-010dce9ca18b', label: '✏️ Write a journal entry or fix its grammar' },
   { names: ['영어 강의 듣기', 'English lecture', 'eng Lecture'], habitId: '3e7a2001-420a-812b-9a94-c8c5eeaeee34', label: '📺 Watch English lessons (2+ videos)' },
   // 운동 습관은 "플랭크 1분 이상"으로 정했으니 플랭크 체크를 운동 1회로 기록해요.
   // keepInCart: 다른 운동을 하고 싶은 날도 있어서, 자동 기록되더라도 장바구니에는 계속 보여줘요.
@@ -544,7 +544,11 @@ const CYCLE2_HABIT_LINKS = [
   { names: ['Wake up in the morning (AM)'], habitId: '01da2001-420a-83c2-8887-81b790968138', label: '⏰ Wake up in the morning (AM)' },
   { names: ['Sleep 7+ hours'], habitId: '2d1a2001-420a-83bc-ba87-81fede40f511', label: '😴 Get more than 7 hours of sleep' },
   // 일기는 short / long 어느 쪽을 체크해도 같은 액션이에요
-  { names: ['Write English journal (short)', 'Write English journal (long)', 'Write eng Diary', 'Write English diary', '일기 쓰기 eng'], habitId: 'e9ea2001-420a-8244-9e74-818ce267a9e7', label: '📝 Write English journal (short or long)' },
+  { names: ['Write eng diary (short)', 'Write eng diary (long)', 'Write English journal (short)', 'Write English journal (long)', 'Write eng Diary', 'Write English diary', '일기 쓰기 eng'], habitId: 'e9ea2001-420a-8244-9e74-818ce267a9e7', label: '📝 Write English journal (short or long)' },
+  { names: ['Eat at home'], habitId: '5b6a2001-420a-83fb-adc8-8104e03cc358', label: '🍚 Eat at home (eat out / delivery only once a week)' },
+  { names: ['English lecture', 'eng Lecture', '영어 강의 듣기'], habitId: '441a2001-420a-8119-9a52-dfd85b8501f0', label: '📺 Watch an English lecture' },
+  // 헤이링·말해보카 둘 중 하나만 해도 그날 1회
+  { names: ['Heyring', '헤이링', 'Malhaeboca', '말해보카'], habitId: '441a2001-420a-81af-b373-c2eb96aa6714', label: '📱 Learning English using apps' },
   { names: ['Upload journal photos to Claude'], habitId: '3bca2001-420a-8233-a411-0166fe14de6a', label: '📸 Take pictures and upload to Claude' },
   { names: ['Fix journal grammar', 'Fix diary grammar', '일기 문법 수정'], habitId: 'b15a2001-420a-8214-86f1-01a36e3f5f83', label: '🔧 Fix the grammar of journal entry' },
   { names: ['Upload fixed journal to Notion'], habitId: '884a2001-420a-8266-aeb1-012837ef44fb', label: '🖼️ Upload fixed journal pictures to Notion' }
@@ -563,13 +567,16 @@ function cycleFor(date) {
 
 // 항목이 들고 있는 습관 ID가 그 사이클의 것인지 확인하려고 ID 목록을 잠깐 기억해 둬요
 const habitIdCache = new Map();
-async function habitIdsOf(dbId) {
+async function habitIdsOf(dbId) { // 습관 ID → 카테고리
   const hit = habitIdCache.get(dbId);
   if (hit && Date.now() - hit.at < 60 * 1000) return hit.ids;
-  const ids = new Set((await notionQueryAll(dbId)).map(h => normId(h.id)));
+  const ids = new Map((await notionQueryAll(dbId)).map(h => [normId(h.id), h.properties?.['Category']?.select?.name || '']));
   habitIdCache.set(dbId, { at: Date.now(), ids });
   return ids;
 }
+// "3개 이상 / 1개 이상"에 세지 않는 것: Routine·Health 카테고리 액션에 연결된 할 일 (플랭크도 운동이라 제외)
+const NOT_COUNTED_CATEGORIES = new Set(['Routine', 'Health']);
+const NOT_COUNTED_NAMES = ['Plank', '플랭크'];
 
 function findHabitLink(name, links) {
   const n = normName(name);
@@ -704,28 +711,41 @@ async function syncLinkedHabit(item, todoDbId, cycle, date, pageId) {
 
 // Cycle 2: 루틴 3개 이상 / 직접 쓴 항목 1개 이상 체크하면 해당 액션을 자동 기록해요
 async function syncDailyTotals(item, todoDbId, cycle, date, pageId) {
-  const stats = item.dayStats || {};
+  const categories = await habitIdsOf(cycle.habitsDb);
+  const counted = (t) => {
+    if (NOT_COUNTED_NAMES.some(n => normName(n) === normName(t.name))) return false;
+    const hid = t.habitId && categories.has(normId(t.habitId)) ? t.habitId : findHabitLink(t.name, cycle.links)?.habitId;
+    return !(hid && NOT_COUNTED_CATEGORIES.has(categories.get(normId(hid))));
+  };
+  const isRoutineItem = (t) => !!t.routine && counted(t);
+  const isOwnItem = (t) => !t.routine && !t.habitId && counted(t);
+  const fromPage = (p) => ({
+    name: plain(p.properties?.['Name']),
+    habitId: plain(p.properties?.['Habit ID']),
+    routine: !!p.properties?.['Routine']?.checkbox
+  });
+  // 앱이 보낸 그날 완료 목록 (Daily 앱처럼 안 보내면 노션 기록만 봐요)
+  const fromApp = Array.isArray(item.dayDone) ? item.dayDone : [];
   let query;
   const load = () => (query = query || doneTodosOn(todoDbId, date));
 
-  const run = async (agg, clientCount, isKind) => {
+  const run = async (agg, isKind) => {
+    const clientCount = fromApp.filter(isKind).length;
     if (item.completed && clientCount >= agg.min) return ensureLog(cycle, agg.habitId, agg.label, date);
     // 앱이 보낸 개수가 모자라면 노션 기록도 확인해요 (다른 기기에서 체크한 것이 있을 수 있어요)
     const all = await load();
-    let cur = all.find(p => isSamePage(p, item, pageId));
-    let count = all.filter(p => p !== cur && isKind(!!p.properties?.['Routine']?.checkbox, plain(p.properties?.['Habit ID']))).length;
-    const routine = !!(item.routine || cur?.properties?.['Routine']?.checkbox);
-    if (item.completed && isKind(routine, item.habitId || plain(cur?.properties?.['Habit ID']))) count++;
+    const cur = all.find(p => isSamePage(p, item, pageId));
+    let count = all.filter(p => p !== cur).map(fromPage).filter(isKind).length;
+    const curPage = cur ? fromPage(cur) : {};
+    const me = { name: item.name, habitId: item.habitId || curPage.habitId, routine: !!(item.routine || curPage.routine) };
+    if (item.completed && isKind(me)) count++;
     count = Math.max(count, clientCount);
     if (count >= agg.min) return ensureLog(cycle, agg.habitId, agg.label, date);
     const auto = (await habitLogsOn(cycle, agg.habitId, date)).filter(p => p.properties?.['From Todo']?.checkbox);
     await archivePages(auto);
   };
 
-  await Promise.all([
-    run(AGG_ROUTINE, Number(stats.routineDone) || 0, (routine) => routine),
-    run(AGG_OWN, Number(stats.ownDone) || 0, (routine, habitId) => !routine && !habitId)
-  ]);
+  await Promise.all([run(AGG_ROUTINE, isRoutineItem), run(AGG_OWN, isOwnItem)]);
 }
 
 async function syncHabitLog(item, todoDbId, pageId) {
